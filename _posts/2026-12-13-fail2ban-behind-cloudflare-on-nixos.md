@@ -7,36 +7,34 @@ tags:
  - Linux
  - Architecture
 excerpt: |
-  Putting Cloudflare in front of nginx breaks a naive fail2ban setup in two different ways: your logs only see Cloudflare's edge IPs, and even once you restore the real client IP, host firewall rules never see it. Here is how I solved both on NixOS using nginx real_ip, origin-bypass protection, and a custom nginx-deny fail2ban action—without handing Cloudflare API tokens to fail2ban.
+  Putting Cloudflare in front of nginx breaks a standard fail2ban setup: nginx logs Cloudflare edge IPs instead of the client, and host firewall rules never see the client IP on proxied traffic. Here is how I fixed both on NixOS by restoring CF-Connecting-IP and enforcing bans directly in nginx.
 ---
 
-In an [earlier post](/2024/06/22/fail2ban-to-secure-ha-on-nixos/), I showed how to wire up Fail2ban on NixOS to protect Home Assistant via `journald`. That setup works great when clients connect directly to your server—and breaks completely the moment you put Cloudflare in front of nginx.
+In an [earlier post](/2024/06/22/fail2ban-to-secure-ha-on-nixos/), I wrote about using Fail2ban with `journald` on NixOS to protect Home Assistant. That works fine when clients connect directly, but once you put Cloudflare in front of nginx, two things break:
 
-Not just "stops working," either. A naive fail2ban setup behind Cloudflare is **actively harmful**:
+1. Every proxied request comes from a Cloudflare edge IP. Without `real_ip`, nginx logs the edge address, and fail2ban ends up banning Cloudflare's own edges. I actually hit this with Home Assistant: fail2ban banned a Cloudflare edge IP that was carrying Android companion app webhooks, blocking my own traffic while the scanner kept going.
+2. Even after restoring the real client IP via `CF-Connecting-IP`, the TCP connection still arrives from Cloudflare. A host firewall ban (`iptables`/`nftables`) on the client IP will never match proxied packets.
 
-1. **Wrong IP in logs:** Every proxied request arrives from a Cloudflare edge address. Without `real_ip`, nginx logs the edge IP, and fail2ban happily bans Cloudflare's own edges—locking out your own legitimate traffic while leaving the actual scanner untouched.
-2. **Firewall bans don't match proxied traffic:** Even after you teach nginx to restore the real client IP from `CF-Connecting-IP`, the TCP connection to your server still comes from Cloudflare. An `iptables`/`nftables` drop rule for the scanner's IP will never match a single packet.
+The common workaround is to give fail2ban a Cloudflare API token and push bans to Cloudflare's WAF. I wanted to avoid putting a Cloudflare API key on the fail2ban path and dealing with API calls on every ban, while still blocking both proxied and direct-to-WAN scanners.
 
-The usual advice is to give fail2ban a Cloudflare API token and push bans to the Cloudflare WAF. That works, but it puts a live Cloudflare API key into your ban path, introduces API rate limits and external dependencies, and still leaves direct-to-WAN-IP scanners unaddressed.
-
-Instead, I enforce bans **directly in nginx** on the restored client IP—paired with the standard host firewall action for direct WAN traffic. Zero Cloudflare API tokens in fail2ban, instant enforcement, and fully declarative in NixOS.
+My setup enforces bans directly in nginx using a small `nginx-deny` action that writes `deny <ip>;` files and reloads nginx, alongside the regular host firewall action for direct traffic.
 
 #### Contents
 
 - [Architecture overview](#architecture-overview)
 - [1. Restoring the real client IP and blocking origin bypass](#1-restoring-the-real-client-ip-and-blocking-origin-bypass)
-- [2. Real-IP banning via a custom nginx-deny action](#2-real-ip-banning-via-a-custom-nginx-deny-action)
-- [3. The jails (and NixOS fail2ban gotchas)](#3-the-jails-and-nixos-fail2ban-gotchas)
+- [2. Real-IP banning with a custom nginx-deny action](#2-real-ip-banning-with-a-custom-nginx-deny-action)
+- [3. Jails and NixOS gotchas](#3-jails-and-nixos-gotchas)
 - [Verifying the setup](#verifying-the-setup)
 - [Conclusion](#conclusion)
 
 ## Architecture overview
 
-Every incoming HTTP(S) request goes through three gates in nginx before reaching an upstream service:
+Incoming requests pass through three checks in nginx before hitting an upstream:
 
-1. **`set_real_ip_from` + `CF-Connecting-IP`** rewrites `$remote_addr` to the real client IP—*only* when the TCP peer is a known Cloudflare edge.
-2. **`geo $realip_remote_addr $cf_or_trusted`** checks the *pre-rewrite* TCP peer so public vhosts drop direct-to-WAN origin bypass attempts (`444`).
-3. **`include /var/lib/nginx-fail2ban/*.conf`** rejects banned client IPs (`403`) before the request hits any backend.
+1. `set_real_ip_from` + `CF-Connecting-IP` rewrites `$remote_addr` to the real client IP, but only when the TCP peer is a known Cloudflare edge.
+2. `geo $realip_remote_addr $cf_or_trusted` checks the original TCP peer so public vhosts drop direct-to-WAN requests (`444`).
+3. `include /var/lib/nginx-fail2ban/*.conf` blocks banned client IPs (`403`) before they reach any backend.
 
 ```mermaid
 graph LR
@@ -67,31 +65,31 @@ graph LR
     CF --> RealIP
 ```
 
-When a scanner trips a jail, fail2ban runs both its normal firewall action (blocking direct WAN hits) and our custom `nginx-deny` action (writing `deny <ip>;` and reloading nginx so subsequent requests through Cloudflare are blocked immediately):
+When a client trips a jail, fail2ban runs both its default firewall action and `nginx-deny`. Once nginx reloads, the next request from that client through Cloudflare gets a `403`:
 
 ```mermaid
 sequenceDiagram
-    participant S as Scanner (1.2.3.4)
+    participant S as Scanner
     participant CF as Cloudflare Edge
     participant N as nginx
     participant F as fail2ban
-    participant D as /var/lib/nginx-fail2ban/
+    participant D as nginx-fail2ban dir
 
     S->>CF: Repeated 404 / forbidden / auth probes
-    CF->>N: Forwarded with CF-Connecting-IP: 1.2.3.4
-    N->>N: real_ip rewrites $remote_addr -> 1.2.3.4
-    N-->>F: Logs error / 404 with client 1.2.3.4
-    F->>D: nginx-deny writes "deny 1.2.3.4;" (under flock)
+    CF->>N: Forwarded with CF-Connecting-IP 1.2.3.4
+    N->>N: real_ip sets remote_addr to 1.2.3.4
+    N-->>F: Logs error or 404 with client 1.2.3.4
+    F->>D: nginx-deny adds deny rule for 1.2.3.4
     F->>N: systemctl reload nginx.service
     S->>CF: Next request
-    CF->>N: Forwarded with CF-Connecting-IP: 1.2.3.4
-    N-->>CF: 403 Forbidden (matched deny 1.2.3.4;)
+    CF->>N: Forwarded with CF-Connecting-IP 1.2.3.4
+    N-->>CF: 403 Forbidden (blocked by deny rule)
     CF-->>S: 403 Forbidden
 ```
 
 ## 1. Restoring the real client IP and blocking origin bypass
 
-First, keep Cloudflare's published edge ranges in a generated Nix list (`data/cloudflare-ips.nix`), refreshed nightly by an automated upgrade job from `https://www.cloudflare.com/ips-v4` and `https://www.cloudflare.com/ips-v6`:
+Cloudflare publishes its edge IP ranges at `https://www.cloudflare.com/ips-v4` and `https://www.cloudflare.com/ips-v6`. I keep them in a generated `data/cloudflare-ips.nix` file that my nightly auto-upgrade script refreshes and commits alongside `flake.lock`:
 
 ```nix
 # data/cloudflare-ips.nix (generated)
@@ -105,14 +103,12 @@ First, keep Cloudflare's published edge ranges in a generated Nix list (`data/cl
 ]
 ```
 
-> ##### TIP
->
-> A stale Cloudflare list fails safe: an added edge range just falls back to logging the edge address (and failing the origin check) rather than trusting an untrusted source, while a retired range simply stops matching. Still, refreshing it nightly means it never quietly rots.
+Even if the list goes stale for a bit, it fails safe: a new Cloudflare range just falls back to showing the edge IP instead of trusting an unknown source, and a retired range stops matching.
 
-In `services.nginx.commonHttpConfig`, we use that list twice:
+In `services.nginx.commonHttpConfig`, that list is used in two places:
 
-1. With `set_real_ip_from` + `real_ip_header CF-Connecting-IP` to rewrite `$remote_addr` in the post-read phase—before logging, `geo`/`map`, and `deny` rules run.
-2. With `geo $realip_remote_addr $cf_or_trusted` to inspect the **original TCP peer** (`$realip_remote_addr`, untouched by `real_ip`) so public vhosts can reject direct-to-WAN-IP bypasses with `return 444;`.
+- `set_real_ip_from` + `real_ip_header CF-Connecting-IP` rewrites `$remote_addr` in the post-read phase, before logging, `geo`, and `deny` run.
+- `geo $realip_remote_addr $cf_or_trusted` checks the pre-rewrite TCP peer (`$realip_remote_addr`) against Cloudflare ranges plus LAN/WireGuard.
 
 ```nix
 let
@@ -125,12 +121,12 @@ in
 
     commonHttpConfig = ''
       # Restore real client IP behind Cloudflare.
-      # Untrusted peers hitting the WAN IP directly cannot forge CF-Connecting-IP.
+      # Direct WAN hits are not in this list, so CF-Connecting-IP is ignored.
       ${lib.concatMapStringsSep "\n      " (r: "set_real_ip_from ${r};") cloudflareRanges}
       real_ip_header CF-Connecting-IP;
 
       # Block direct-to-WAN origin bypass on Cloudflare-proxied vhosts.
-      # Uses $realip_remote_addr (the TCP peer BEFORE CF-Connecting-IP rewriting).
+      # Checks $realip_remote_addr (TCP peer BEFORE CF-Connecting-IP rewriting).
       geo $realip_remote_addr $cf_or_trusted {
         default 0;
         ::1 1;
@@ -141,18 +137,18 @@ in
       include ${banDir}/*.conf;
     '';
 
-    # Catch-all default server so bare-IP / unknown-Host probes never fall into
-    # the first vhost alphabetically.
+    # Catch-all default server so bare-IP / unknown-Host requests don't fall
+    # into whichever real vhost sorts first alphabetically.
     virtualHosts."_" = {
       default = true;
-      rejectSSL = true;      # drops unknown/missing SNI on 443 with no cert
+      rejectSSL = true;          # drops unknown/missing SNI on 443 with no cert
       extraConfig = "deny all;"; # 403 on port 80 -> feeds nginx-forbidden-custom
     };
   };
 }
 ```
 
-Each Cloudflare-proxied public vhost then opts into the origin check with a single line:
+Public vhosts opt into the origin check with:
 
 ```nix
 extraConfig = ''
@@ -160,11 +156,11 @@ extraConfig = ''
 '';
 ```
 
-Because `real_ip` only trusts `cloudflareRanges`, an attacker hitting your WAN IP directly cannot spoof `CF-Connecting-IP`—nginx ignores the header completely and `$cf_or_trusted` evaluates to `0`.
+Because `set_real_ip_from` only trusts `cloudflareRanges`, a scanner hitting the WAN IP directly can't forge `CF-Connecting-IP`. Nginx ignores the header and `$cf_or_trusted` stays `0`.
 
-## 2. Real-IP banning via a custom `nginx-deny` action
+## 2. Real-IP banning with a custom `nginx-deny` action
 
-To let fail2ban write per-jail `deny <ip>;` files cleanly without race conditions, we wrap the file updates in a small Nix-built script using `flock` and atomic `mktemp` + `mv`:
+For the fail2ban action, I wrote a small shell script that maintains one `<jail>.conf` file per jail under `/var/lib/nginx-fail2ban/`, guarded by `flock`, with atomic `mktemp` + `mv` on unban, followed by `systemctl reload nginx.service`:
 
 ```nix
 let
@@ -230,7 +226,7 @@ in
     "d ${banDir} 0755 root root -"
   ];
 
-  # NixOS's fail2ban.service runs with ProtectSystem=strict, so grant write
+  # Upstream fail2ban.service runs with ProtectSystem=strict, so grant write
   # access to the ban directory and restart fail2ban when the script changes.
   systemd.services.fail2ban = {
     restartTriggers = [ fail2banNginxDeny ];
@@ -248,14 +244,11 @@ in
 }
 ```
 
-Two details here are easy to miss on NixOS:
+Watch out for `ProtectSystem=strict` on NixOS's `fail2ban.service`: without `ReadWritePaths = [ banDir ]`, the script can't write to `/var/lib/nginx-fail2ban`. Also, creating the directory via `systemd.tmpfiles.rules` ensures `include /var/lib/nginx-fail2ban/*.conf;` passes `nginx -t` even when no ban files exist yet.
 
-- **`ProtectSystem=strict`**: Upstream NixOS hardens `fail2ban.service`, so without `ReadWritePaths = [ banDir ]`, `nginx-deny` fails silently with `Read-only file system`.
-- **Empty glob safety**: `include /var/lib/nginx-fail2ban/*.conf;` succeeds cleanly even when no bans exist—including during build-time `nginx -t`—as long as the directory itself is created via `systemd.tmpfiles.rules`.
+## 3. Jails and NixOS gotchas
 
-## 3. The jails (and NixOS fail2ban gotchas)
-
-Global fail2ban settings share the exact same trusted LAN/WireGuard ranges as nginx, enable escalating ban durations, and restrict fail2ban to the local journal (important if you also run `systemd-journal-remote` to collect logs from other hosts):
+In `services.fail2ban`, I share the same trusted LAN/WireGuard IP list as nginx and turn on escalating ban times. If you forward logs from other hosts via `systemd-journal-remote`, setting `F2B_SYSTEMD_DEFAULT_FLAGS=1` (`SD_JOURNAL_LOCAL_ONLY`) stops fail2ban from reading remote journals into local jails:
 
 ```nix
 {
@@ -265,35 +258,30 @@ Global fail2ban settings share the exact same trusted LAN/WireGuard ranges as ng
     ignoreIP = trustedSources; # LAN, WireGuard subnet, localhost
   };
 
-  # SD_JOURNAL_LOCAL_ONLY = 1 so forwarded remote journals don't feed local jails
   systemd.services.fail2ban.serviceConfig.Environment = [
     "F2B_SYSTEMD_DEFAULT_FLAGS=1"
   ];
 }
 ```
 
-On top of that, I run three nginx jails, all using the dual action `%(action_)s` + `nginx-deny`:
+On NixOS, custom filters in `/etc/fail2ban/filter.d` shouldn't reuse a name that already ships with the `fail2ban` package, because `environment.etc` won't shadow the package copy. That's why all three filters below have a `-custom` suffix.
 
-### 1. `nginx-forbidden-custom` (access-rule denials)
+### `nginx-forbidden-custom`
 
-Matches nginx's `access forbidden by rule` errors (emitted by `deny all;` on the catch-all `_` vhost and on LAN-only vhosts), while explicitly ignoring internal `*.l.example.com` / `*.wg.example.com` hostnames so a roaming phone off VPN never gets its mobile carrier banned:
+Matches nginx's `access forbidden by rule` errors (emitted by `deny all;` on the catch-all `_` vhost and on internal-only vhosts):
 
 ```ini
 # /etc/fail2ban/filter.d/nginx-forbidden-custom.conf
 [Definition]
 failregex = ^.*\[error\] \d+#\d+: \*\d+ access forbidden by rule, client: <HOST>, server:
-ignoreregex = host: "[^"]+\.(l|wg)\.example\.com"
+ignoreregex =
 datepattern = {^LN-BEG}
 journalmatch = _SYSTEMD_UNIT=nginx.service + _COMM=nginx
 ```
 
-> ##### TIP
->
-> Always suffix custom filters with `-custom` on NixOS. `environment.etc` cannot shadow a filter name that ships inside the `fail2ban` package—collisions silently resolve to the upstream copy instead of yours.
+### `nginx-404-custom`
 
-### 2. `nginx-404-custom` (repeat 404 wordlist scanners)
-
-Matches repeated HTTP `404`s (5 within 3 minutes) in `/var/log/nginx/access.log` while ignoring routine browser auto-requests (`favicon.ico`, `robots.txt`, `apple-touch-icon*`, manifests, `.well-known/*`):
+Catches wordlist scanners producing repeated `404`s (5 within 3 minutes) in `/var/log/nginx/access.log`, while ignoring routine browser requests like `favicon.ico`, `robots.txt`, and `apple-touch-icon*`:
 
 ```ini
 # /etc/fail2ban/filter.d/nginx-404-custom.conf
@@ -302,16 +290,16 @@ failregex = ^<HOST> - \S+ \[[^\]]*\] "(?:GET|POST|HEAD|PUT|DELETE|OPTIONS|PATCH)
 ignoreregex = "(?:GET|HEAD) /(?:favicon\.ico|robots\.txt|apple-touch-icon[^" ]*|browserconfig\.xml|site\.webmanifest|manifest\.json|sitemap\.xml|\.well-known/[^" ]*)(?:\?[^" ]*)? HTTP/
 ```
 
-Two subtle gotchas here:
+Two things tripped me up when writing this one:
 
-- **Timestamp stripping:** Fail2ban strips the matched date string out of the line *before* evaluating `failregex`, turning `[13/Dec/2026:20:00:01 +0100]` into `[]`. Using `\[[^\]]+\]` will match zero lines; `\[[^\]]*\]` works. Always verify with `fail2ban-regex`.
-- **File backend override:** NixOS sets `backend = systemd` globally for fail2ban. Because nginx writes `access.log` to disk rather than journald, the jail must explicitly set `backend = "auto"` and `logpath = "/var/log/nginx/access.log"`.
+- Fail2ban strips the matched timestamp out of the line before running `failregex`, so `[13/Dec/2026:20:00:01 +0100]` becomes `[]`. Using `\[[^\]]+\]` matched nothing; `\[[^\]]*\]` works.
+- NixOS defaults fail2ban to `backend = systemd`. Because nginx writes access logs to `/var/log/nginx/access.log`, the jail needs `backend = "auto"` and `logpath` set explicitly.
 
-### 3. `nginx-http-auth-custom` (Basic Auth brute force)
+### `nginx-http-auth-custom`
 
-Catches failed HTTP Basic Auth attempts on public vhosts that sit behind Basic Auth + Cloudflare.
+Standard filter for HTTP Basic Auth brute-force attempts on public vhosts behind Basic Auth.
 
-Wiring all three jails in NixOS:
+Wiring the three jails in NixOS:
 
 ```nix
 {
@@ -351,7 +339,7 @@ Wiring all three jails in NixOS:
 
 ## Verifying the setup
 
-Test your filters before switching with `fail2ban-regex`:
+Before switching, test filters with `fail2ban-regex`:
 
 ```sh
 fail2ban-regex \
@@ -359,7 +347,7 @@ fail2ban-regex \
   /etc/fail2ban/filter.d/nginx-404-custom.conf
 ```
 
-After `nixos-rebuild switch`, confirm the jails are active and check generated ban files:
+After `nixos-rebuild switch`, check the active jails and ban files:
 
 ```sh
 sudo fail2ban-client status nginx-forbidden-custom
@@ -369,4 +357,4 @@ ls -la /var/lib/nginx-fail2ban/
 
 ## Conclusion
 
-Running fail2ban behind Cloudflare doesn't require handing Cloudflare API keys to your fail2ban daemon—and it definitely shouldn't result in banning Cloudflare's own edges. By restoring the real client IP in nginx from a nightly-refreshed Cloudflare CIDR list, blocking direct-to-WAN origin bypass via `$realip_remote_addr`, and enforcing bans with a small `flock`-protected `nginx-deny` action, you get fast, reliable, real-IP banning for both proxied and direct traffic—entirely declarative in NixOS.
+With `real_ip` restoring `CF-Connecting-IP`, `$realip_remote_addr` blocking direct origin bypass, and a small `nginx-deny` action reloading per-jail deny lists, fail2ban works behind Cloudflare without needing Cloudflare API credentials and without accidentally banning Cloudflare's own edges.
