@@ -5,6 +5,7 @@ categories:
 tags:
  - Home Assistant
  - NixOS
+ - Security
 ---
 
 [Home Assistant](/tags/home-assistant) is a popular open-source platform for home automation, and securing its login attempts is crucial to ensure the safety of your smart home setup. One effective way to enhance security is by using [Fail2ban](https://github.com/fail2ban/fail2ban), a tool that monitors log files and bans IP addresses that show malicious signs, such as too many password failures. In this blog post, we will guide you through setting up Fail2ban to monitor Home Assistant login attempts using journald on NixOS. 

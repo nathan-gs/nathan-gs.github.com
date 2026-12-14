@@ -6,6 +6,7 @@ tags:
  - NixOS
  - Linux
  - Architecture
+ - Security
 excerpt: |
   Putting Cloudflare in front of nginx breaks a standard fail2ban setup: nginx logs Cloudflare edge IPs instead of the client, and host firewall rules never see the client IP on proxied traffic. Here is how I fixed both on NixOS by restoring CF-Connecting-IP and enforcing bans directly in nginx.
 ---
@@ -26,6 +27,7 @@ My setup enforces bans directly in nginx using a small `nginx-deny` action that 
 - [2. Real-IP banning with a custom nginx-deny action](#2-real-ip-banning-with-a-custom-nginx-deny-action)
 - [3. Jails and NixOS gotchas](#3-jails-and-nixos-gotchas)
 - [Verifying the setup](#verifying-the-setup)
+- [Trade-offs](#trade-offs)
 - [Conclusion](#conclusion)
 
 ## Architecture overview
@@ -113,6 +115,7 @@ In `services.nginx.commonHttpConfig`, that list is used in two places:
 ```nix
 let
   cloudflareRanges = import ../data/cloudflare-ips.nix;
+  trustedSources = [ "127.0.0.1" "192.168.1.0/24" "10.100.0.0/24" ]; # localhost, LAN, WireGuard
   banDir = "/var/lib/nginx-fail2ban";
 in
 {
@@ -156,7 +159,9 @@ extraConfig = ''
 '';
 ```
 
-Because `set_real_ip_from` only trusts `cloudflareRanges`, a scanner hitting the WAN IP directly can't forge `CF-Connecting-IP`. Nginx ignores the header and `$cf_or_trusted` stays `0`.
+Because `set_real_ip_from` only trusts `cloudflareRanges`, a scanner hitting the WAN IP directly can't forge `CF-Connecting-IP`. Nginx ignores the header, `$cf_or_trusted` stays `0`, and `return 444` closes the TCP connection without sending any HTTP response or server headers.
+
+One nginx detail to keep in mind: `deny` directives included at the `http` level are inherited by every `server` and `location` block *unless* that block defines its own `allow`/`deny` rules (which replace the inherited list). For internal-only vhosts that already end with `deny all;`, that's fine; if a public vhost has custom `allow`/`deny` rules, re-include `${banDir}/*.conf` inside it as well.
 
 ## 2. Real-IP banning with a custom `nginx-deny` action
 
@@ -244,11 +249,11 @@ in
 }
 ```
 
-Watch out for `ProtectSystem=strict` on NixOS's `fail2ban.service`: without `ReadWritePaths = [ banDir ]`, the script can't write to `/var/lib/nginx-fail2ban`. Also, creating the directory via `systemd.tmpfiles.rules` ensures `include /var/lib/nginx-fail2ban/*.conf;` passes `nginx -t` even when no ban files exist yet.
+Watch out for `ProtectSystem=strict` on NixOS's `fail2ban.service`: without `ReadWritePaths = [ banDir ]`, the script can't write to `/var/lib/nginx-fail2ban`. Creating the directory via `systemd.tmpfiles.rules` ensures `include /var/lib/nginx-fail2ban/*.conf;` passes `nginx -t` even when no ban files exist yet. Clearing the jail's `.conf` file on `start` is intentional too: fail2ban immediately replays still-active bans from its persistent SQLite database after `actionstart`, so starting from a clean file prevents stale entries from drifting across restarts.
 
 ## 3. Jails and NixOS gotchas
 
-In `services.fail2ban`, I share the same trusted LAN/WireGuard IP list as nginx and turn on escalating ban times. If you forward logs from other hosts via `systemd-journal-remote`, setting `F2B_SYSTEMD_DEFAULT_FLAGS=1` (`SD_JOURNAL_LOCAL_ONLY`) stops fail2ban from reading remote journals into local jails:
+In `services.fail2ban`, I share the same trusted LAN/WireGuard IP list as nginx and turn on `bantime-increment` so repeat offenders get progressively longer bans. If you forward logs from other hosts via `systemd-journal-remote`, setting `F2B_SYSTEMD_DEFAULT_FLAGS=1` (`SD_JOURNAL_LOCAL_ONLY`) stops fail2ban from reading remote journals into local jails:
 
 ```nix
 {
@@ -293,13 +298,23 @@ ignoreregex = "(?:GET|HEAD) /(?:favicon\.ico|robots\.txt|apple-touch-icon[^" ]*|
 Two things tripped me up when writing this one:
 
 - Fail2ban strips the matched timestamp out of the line before running `failregex`, so `[13/Dec/2026:20:00:01 +0100]` becomes `[]`. Using `\[[^\]]+\]` matched nothing; `\[[^\]]*\]` works.
-- NixOS defaults fail2ban to `backend = systemd`. Because nginx writes access logs to `/var/log/nginx/access.log`, the jail needs `backend = "auto"` and `logpath` set explicitly.
+- NixOS defaults fail2ban to `backend = systemd`. On NixOS, nginx sends `error_log` to `journald` (which is why `nginx-forbidden-custom` and `nginx-http-auth-custom` use `journalmatch`), while `access_log` still goes to `/var/log/nginx/access.log` — so `nginx-404-custom` needs `backend = "auto"` and `logpath` set explicitly.
 
 ### `nginx-http-auth-custom`
 
-Standard filter for HTTP Basic Auth brute-force attempts on public vhosts behind Basic Auth.
+Catches HTTP Basic Auth brute-force attempts on public vhosts behind Basic Auth via nginx's error log in `journald`:
 
-Wiring the three jails in NixOS:
+```ini
+# /etc/fail2ban/filter.d/nginx-http-auth-custom.conf
+[Definition]
+failregex = ^.*\[error\] \d+#\d+: \*\d+ user "(?:[^"]+|.*?)":? (?:password mismatch|was not found in "[^"]*"), client: <HOST>, server:
+            ^.*\[error\] \d+#\d+: \*\d+ no user/password was provided for basic authentication, client: <HOST>, server:
+ignoreregex =
+datepattern = {^LN-BEG}
+journalmatch = _SYSTEMD_UNIT=nginx.service + _COMM=nginx
+```
+
+Wiring the three jails in NixOS — note how each jail's `action` combines `%(action_)s` (fail2ban's default host firewall ban for direct WAN traffic) with `nginx-deny` (for Cloudflare-proxied traffic):
 
 ```nix
 {
@@ -347,14 +362,29 @@ fail2ban-regex \
   /etc/fail2ban/filter.d/nginx-404-custom.conf
 ```
 
-After `nixos-rebuild switch`, check the active jails and ban files:
+After `nixos-rebuild switch`, check the active jails, confirm `/var/log/nginx/access.log` records real client IPs instead of Cloudflare edges, and exercise a manual ban/unban cycle:
 
 ```sh
 sudo fail2ban-client status nginx-forbidden-custom
 sudo fail2ban-client status nginx-404-custom
 ls -la /var/lib/nginx-fail2ban/
+
+# Test nginx-deny end-to-end with a documentation IP (TEST-NET-3)
+sudo fail2ban-client set nginx-forbidden-custom banip 203.0.113.10
+cat /var/lib/nginx-fail2ban/nginx-forbidden-custom.conf
+sudo fail2ban-client set nginx-forbidden-custom unbanip 203.0.113.10
+
+# Confirm direct-to-WAN requests bypass nothing and are dropped (444)
+curl -sS --resolve example.com:443:<your-wan-ip> https://example.com/
 ```
+
+## Trade-offs
+
+Enforcing bans in nginx keeps the architecture local and credential-free, with two clear trade-offs:
+
+- **Origin `403` vs. edge drop:** Banned clients still traverse Cloudflare and reach nginx, where they immediately receive a cheap `403` before touching any upstream. That is plenty for credential-stuffing and wordlist scanners, though volumetric L7 DDoS still belongs at Cloudflare's edge.
+- **Nginx reloads per ban/unban:** Reloading nginx is graceful and fast at homelab or small-server ban rates, and `flock` serializes concurrent updates. Under a heavy distributed botnet scan, pairing this with nginx `limit_req` (or Cloudflare's built-in rate limiting) avoids reload churn.
 
 ## Conclusion
 
-With `real_ip` restoring `CF-Connecting-IP`, `$realip_remote_addr` blocking direct origin bypass, and a small `nginx-deny` action reloading per-jail deny lists, fail2ban works behind Cloudflare without needing Cloudflare API credentials and without accidentally banning Cloudflare's own edges.
+With `real_ip` restoring `CF-Connecting-IP`, `$realip_remote_addr` dropping direct origin bypasses, and a small `nginx-deny` action maintaining per-jail deny lists, fail2ban works behind Cloudflare without storing Cloudflare API credentials on your server and without accidentally banning Cloudflare's own edges.

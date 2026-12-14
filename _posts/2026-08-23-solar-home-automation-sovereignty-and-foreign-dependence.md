@@ -4,6 +4,7 @@ title: "Solar, Home Automation, Sovereignty and Foreign Dependence"
 categories: 
 tags:
  - Sovereignty
+ - Security
  - Home Assistant
  - Home Energy Management
  - Home Automation
