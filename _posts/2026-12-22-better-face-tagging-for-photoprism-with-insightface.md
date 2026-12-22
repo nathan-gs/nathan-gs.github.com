@@ -21,6 +21,7 @@ What I ended up building is an incremental **InsightFace** (`det_10g.onnx` + `w6
 
 #### Contents
 
+- [Why not just switch to Immich?](#why-not-just-switch-to-immich)
 - [Architecture overview](#architecture-overview)
 - [1. Preparation: disabling built-in detection and keeping photos clean](#1-preparation-disabling-built-in-detection-and-keeping-photos-clean)
 - [2. Building the reference bank from existing markers](#2-building-the-reference-bank-from-existing-markers)
@@ -30,6 +31,17 @@ What I ended up building is an incremental **InsightFace** (`det_10g.onnx` + `w6
 - [6. Gotchas and real bugs we hit](#6-gotchas-and-real-bugs-we-hit)
 - [Trade-offs and next steps](#trade-offs-and-next-steps)
 - [Conclusion](#conclusion)
+
+## Why not just switch to Immich?
+
+Immich is the obvious alternative whenever PhotoPrism's built-in ML comes up — it ships strong face recognition (also InsightFace-based), fast mobile apps, and an active release cycle.
+
+If I were starting from scratch today, I would seriously consider Immich. For an existing 63,000-photo library, though, switching meant taking on a much larger migration than fixing the one piece that actually bothered me:
+
+- **Existing workflow and curation.** My folder layout, sync pipeline, and curated albums already live cleanly in PhotoPrism. Moving everything to a new platform means re-importing, re-checking duplicates, and recreating curation work.
+- **External file ownership.** PhotoPrism treats the existing directory tree as the source of truth without reorganizing it or introducing its own storage model. I wanted to keep my files plain and portable.
+- **Smaller blast radius.** Writing a ~300-line Python sidecar against PhotoPrism's REST API solves the exact problem — better face tagging and fast indexing — in an afternoon, while remaining completely reversible and decoupled from PhotoPrism upgrades.
+- **Same underlying models.** Under the hood, Immich uses the same InsightFace family (`SCRFD` + `ArcFace`). Running it as a standalone sidecar even lets me add custom rules that general-purpose photo apps don't expose — like birth-year guards, year-proximity nudges, tiered label priorities, and keeping a separate backup of human-verified hard cases.
 
 ## Architecture overview
 
