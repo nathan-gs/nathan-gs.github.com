@@ -202,8 +202,8 @@ Building this on a live 63k-photo library surfaced several subtle issues worth d
 ## Trade-offs and next steps
 
 - **CPU-only speed:** At `1280x1024`, a face-heavy 1,000-photo batch takes roughly **8–9 minutes** on 2 CPU threads (`~1.7–1.9 img/s`). Accuracy matters more than raw throughput here, and manual batching fits the review rhythm anyway.
-- **No retroactive relabeling when renaming a cluster:** Renaming `unknown-NN` updates that cluster's photos immediately and merges the embeddings into `refs.npz`, so all *future* batches benefit — but already-processed photos aren't automatically re-scanned.
-- **Second-opinion cascade with a heavier backbone:** I am currently testing **`glintr100.onnx`** (ResNet-100 trained on Glint360K) as an optional second-opinion model. Rather than running it on every face, the cascade only re-embeds borderline faces using the **already-aligned 112x112 crop** from SCRFD — keeping face detection at once per photo while giving a stronger tiebreaker for side angles and age gaps.
+- **Retroactive sweep on rename:** Because unmatched face embeddings from every processed photo stay stored in `state.db`, renaming an `unknown-NN` cluster also sweeps all remaining `unknown_faces` against the newly enrolled embeddings (`best_sim >= 0.50`) with a single matrix multiply — labeling earlier singleton/borderline appearances of that person immediately without re-embedding any images.
+- **Switched directly to `glintr100.onnx`:** Rather than running a heavier two-model cascade, benchmarking showed that using **`glintr100.onnx`** (ResNet-100 trained on Glint360K) as the primary embedder beat both `w600k_r50` alone and the cascade on both precision and recall (**96.8% / 63.8%** on the seed-only benchmark, and **17 rescued faces** across a sample of 60 `has-unknown` photos).
 
 ## Conclusion
 
