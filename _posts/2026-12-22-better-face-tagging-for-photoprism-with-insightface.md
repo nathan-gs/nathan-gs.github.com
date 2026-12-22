@@ -3,10 +3,7 @@ layout: post
 title: "Replacing PhotoPrism's built-in face tagging with an InsightFace pipeline"
 categories:
 tags:
- - PhotoPrism
  - AI
- - Computer-Vision
- - Python
  - Architecture
 excerpt: |
   PhotoPrism's built-in face recognition and auto-labeling struggled on a 63,000-photo library and slowed indexing down dramatically. Here is how I disabled both, built a lightweight InsightFace pipeline using only PhotoPrism's REST API and cached thumbnails, and iterated on precision, recall, and human-in-the-loop review.
@@ -38,7 +35,7 @@ Immich is the obvious alternative whenever PhotoPrism's built-in ML comes up —
 
 If I were starting from scratch today, I would seriously consider Immich. For an existing 63,000-photo library, though, switching meant taking on a much larger migration than fixing the one piece that actually bothered me:
 
-- **Existing workflow and curation.** My folder layout, sync pipeline, and curated albums already live cleanly in PhotoPrism. Moving everything to a new platform means re-importing, re-checking duplicates, and recreating curation work.
+- **Existing workflow and curation.** My folder layout, sync pipeline, curated albums, and `photoprism-slideshow` setup on my photo frames already work cleanly with PhotoPrism. Moving everything to a new platform means re-importing, re-checking duplicates, recreating curation work, and rebuilding the photo-frame integration.
 - **External file ownership.** PhotoPrism treats the existing directory tree as the source of truth without reorganizing it or introducing its own storage model. I wanted to keep my files plain and portable.
 - **Smaller blast radius.** Writing a ~300-line Python sidecar against PhotoPrism's REST API solves the exact problem — better face tagging and fast indexing — in an afternoon, while remaining completely reversible and decoupled from PhotoPrism upgrades.
 - **Same underlying models.** Under the hood, Immich uses the same InsightFace family (`SCRFD` + `ArcFace`). Running it as a standalone sidecar even lets me add custom rules that general-purpose photo apps don't expose — like birth-year guards, year-proximity nudges, tiered label priorities, and keeping a separate backup of human-verified hard cases.
@@ -141,9 +138,10 @@ Instead of trusting leave-one-out validation on clean seed markers (which easily
 
 | Iteration | Ref bank size | Precision | Recall | TP | FP | FN |
 |---|---:|---:|---:|---:|---:|---:|
-| Initial diverse seed bank | 1,300 | 93.3% | 29.8% | 14 | 1 | 33 |
-| Larger multi-angle seed bank (same thresholds) | 2,290 | 96.0% | 51.1% | 24 | 1 | 23 |
-| + Mild year-proximity nudge (`+0.02/+0.01/-0.01`) | 2,290 | **96.2%** | **53.2%** | **25** | **1** | **22** |
+| Initial diverse seed bank (`w600k_r50`) | 1,300 | 93.3% | 29.8% | 14 | 1 | 33 |
+| Larger multi-angle seed bank (`w600k_r50`) | 2,290 | 96.0% | 51.1% | 24 | 1 | 23 |
+| + Mild year-proximity nudge (`+0.02/+0.01/-0.01`) | 2,290 | 96.2% | 53.2% | 25 | 1 | 22 |
+| **`glintr100` (seed-only + year nudge)** | **2,300** | **96.8%** | **63.8%** | **30** | **1** | **17** |
 
 Simply expanding the reference bank from 1,300 to 2,290 diverse embeddings — with **zero threshold changes** — nearly doubled true positives (`14 → 24`) and *improved* precision.
 
@@ -170,17 +168,17 @@ The faces that land in `has-unknown` are actually the **highest-value training d
 sequenceDiagram
     participant U as Reviewer
     participant PP as PhotoPrism UI
-    participant CLI as Scripts &amp; state.db
-    participant Bank as manual_refs.npz / refs.npz
+    participant CLI as Scripts and state.db
+    participant Bank as manual_refs.npz and refs.npz
 
-    U->>CLI: Run 1,000-photo batch
-    CLI->>PP: Tag person-*, unknown-NN, has-unknown
-    U->>PP: Review has-unknown &amp; unknown-NN
-    U->>CLI: Rename cluster (unknown-NN -> Name)
+    U->>CLI: Run 1000-photo batch
+    CLI->>PP: Tag person, unknown-NN, and has-unknown
+    U->>PP: Review has-unknown and unknown-NN
+    U->>CLI: Rename cluster (unknown-NN to Name)
     CLI->>Bank: Append up to 15 best embeddings
     CLI->>PP: Replace unknown-NN with person-slug
-    U->>CLI: Verify unambiguous hard misses (1 missing == 1 unmatched)
-    CLI->>Bank: Persist to manual_refs.npz + merge into refs.npz
+    U->>CLI: Verify unambiguous hard misses
+    CLI->>Bank: Save to manual_refs.npz and merge into refs.npz
 ```
 
 Two rules keep manual enrollment safe without drawing bounding boxes by hand:
