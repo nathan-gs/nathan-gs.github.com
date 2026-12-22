@@ -213,3 +213,14 @@ header.site-header h1 {
     margin-bottom: 0;
     font-size: 26px;
 }
+
+// Wider layout for content pages (posts, ha-map-card items, or pages with `wide: true`)
+body.wide-content .wrapper {
+    max-width: -webkit-calc(#{$wide-content-width} - (#{$spacing-unit} * 2));
+    max-width:         calc(#{$wide-content-width} - (#{$spacing-unit} * 2));
+
+    @include media-query($on-laptop) {
+        max-width: -webkit-calc(#{$wide-content-width} - (#{$spacing-unit}));
+        max-width:         calc(#{$wide-content-width} - (#{$spacing-unit}));
+    }
+}
