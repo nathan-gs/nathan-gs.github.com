@@ -3,15 +3,7 @@
 
   {%- include head.html -%}
 
-  {%- assign is_wide = false -%}
-  {%- if page.wide == true -%}
-    {%- assign is_wide = true -%}
-  {%- elsif page.wide == false -%}
-    {%- assign is_wide = false -%}
-  {%- elsif page.layout == 'post' or page.layout == 'ha_map_card' -%}
-    {%- assign is_wide = true -%}
-  {%- endif -%}
-  <body{% if is_wide %} class="wide-content"{% endif %}>
+  <body>
 
     {%- include header.html -%}
 
