@@ -45,7 +45,7 @@ flowchart LR
         Catch --> F2B["Fail2ban<br/>(firewall + nginx-deny)"]
         Pub --> F2B
         WG --> Int["Internal vhosts<br/>(*.l.example.com / *.wg.example.com)<br/>DNS-01 Wildcard Cert"]
-        Int --> Loop["Loopback-only backends<br/>(HA, Zigbee2MQTT, Jellyfin, Komga)"]
+        Int --> Loop["Loopback-only backends<br/>(Home Assistant, Zigbee2MQTT)"]
     end
 ```
 
@@ -90,7 +90,7 @@ Change a subnet once, and nginx ACLs, Fail2ban's `ignoreIP`, WireGuard peer gene
 
 ## 2. Moving services behind WireGuard (and isolating peers and IoT)
 
-Most home services have zero business facing the public internet. Home Assistant, Jellyfin, Komga, and especially Zigbee2MQTT (whose frontend has **no built-in authentication**) stay bound to `127.0.0.1` with `openFirewall = false`.
+Most home services have zero business facing the public internet. Home Assistant and especially Zigbee2MQTT (whose frontend has **no built-in authentication**) stay bound to `127.0.0.1` with `openFirewall = false`.
 
 To reach them remotely, the server acts as a WireGuard hub (`wg0`):
 
@@ -151,7 +151,7 @@ services.nginx.internalProxies.z2m = {
 };
 ```
 
-That generates the vhost for both `z2m.l.example.com` and `z2m.wg.example.com`, enforces `homeNetwork.nginxLanOnly`, and attaches the shared wildcard TLS certificate. Jellyfin (`m`), Komga (`read`), and Home Assistant (`ha`) all follow the exact same pattern — no port forwarding, no public DNS records, and no public login pages waiting to be brute-forced.
+That generates the vhost for both `z2m.l.example.com` and `z2m.wg.example.com`, enforces `homeNetwork.nginxLanOnly`, and attaches the shared wildcard TLS certificate. Home Assistant (`ha`) follows the exact same pattern — no port forwarding, no public DNS records, and no public login pages waiting to be brute-forced.
 
 ## 3. Wildcard HTTPS with DNS-01 Let's Encrypt
 
