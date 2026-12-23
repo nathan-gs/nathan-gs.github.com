@@ -25,16 +25,22 @@ Training a model in a notebook is the easy part. Getting it in production, and k
 ### A process, not a one-off
 The Team Data Science Process describes the lifecycle of a machine learning project: business understanding, data acquisition & understanding, modeling, deployment and customer acceptance. It's iterative, what you learn in one phase often sends you back to an earlier one. It also brings in good habits from software engineering, like a standard project structure and version control.
 
-### Tracking and deploying models
-- **Track every experiment**: with mlflow you log the parameters, metrics and resulting model of each run, so you can compare them and find out later where a model came from.
-- **Register your models**: Azure Machine Learning keeps a registry of versioned models, the link between the data scientist and the application using it.
-- **Package and deploy**: the model and its dependencies end up in a container image, which can be deployed as a web service, on Azure Kubernetes Service for example.
-- **Automate it**: treat a model like any other piece of software, with a build and release pipeline.
+### From notebook to service
+The slides split the work in three stages:
 
-Azure Databricks does the heavy lifting on the data and training side, while Azure Machine Learning takes care of the model management and the deployment.
+1. **Prepare**: get the data in shape.
+2. **Experiment**: build the model in your favorite IDE, whether that's Jupyter or Visual Studio Code, then train and test it. With mlflow you log the parameters, metrics and resulting model of each run, so you can compare them and find out later where a model came from.
+3. **Deploy**: register the model, build a container image, deploy it as a service and monitor it.
+
+The model registry is the bridge between experimenting and deploying: every version is kept, and it's what the application team picks up. From there on, treat a model like any other piece of software, with a build and release pipeline.
+
+### The team workspace
+In Azure Machine Learning all of this lives in a workspace, shared by the team. Logically it holds the compute, experiments and datastores on one side, and the models, images and deployments on the other. Physically it consists of regular Azure services: a Storage Account, a Container Registry, a Key Vault for the secrets and Application Insights for the monitoring.
+
+Azure Databricks fits in the first two stages. It does the heavy lifting on data preparation and training with Spark, while Azure Machine Learning takes care of managing and deploying the resulting model.
 
 ### Observability & feedback loops
-Deploying the model is not the end, it's where the important part starts. A traditional application fails with an error, a model fails silently: it keeps returning predictions, they just get worse. So you need to observe more than uptime and latency:
+Monitoring is the last step on the slide, but it's where the important part starts. A traditional application fails with an error, a model fails silently: it keeps returning predictions, they just get worse. So you need to observe more than uptime and latency:
 - **Inputs**: does the data still look like the data the model was trained on? Customers change, sensors get replaced and upstream systems evolve, this is known as data drift.
 - **Predictions**: is the distribution of the outcomes shifting? Log every prediction together with its inputs and the version of the model.
 - **Outcomes**: was the prediction right? This is the only real measure of quality, but the answer often comes days or weeks later.
