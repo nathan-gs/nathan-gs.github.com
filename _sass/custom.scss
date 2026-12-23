@@ -370,8 +370,25 @@ pre {
     }
 }
 
+// Keep headings clear of the fixed line when jumping to them
+html {
+    scroll-padding-top: 20px;
+}
+
 .site-header {
     border-top-color: var(--section);
+
+    // Same line again, fixed, so it stays visible while scrolling
+    &:before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        height: 5px;
+        background-color: var(--section);
+    }
 }
 
 .site-title, .site-title:visited, .site-header .site-nav a, .site-header .site-nav a:visited {

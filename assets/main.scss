@@ -3,15 +3,14 @@
 ---
 
 // Colors
-// One hue per section of the site, slightly deeper versions of the ones in
-// cv/nathan.css. Each has an -ink variant that is dark enough
+// One hue per section of the site, the same ones as in cv/nathan.css. Each has an -ink variant that is dark enough
 // for small text on a light background; the plain one is for bars and markers.
-// Earlier version: https://coolors.co/fca311-b6d9e2-0084d1-1aa89c-33cc66-eb613d-ed6f4f
-$coral:  #e2552f;   $coral-ink:  #b83c18;   // home, introduction
-$blue:   #0078c2;   $blue-ink:   #00649f;   // posts, experience
-$amber:  #d97f06;   $amber-ink:  #945400;   // presentations
-$green:  #1f9d55;   $green-ink:  #187a42;   // tags, skills
-$teal:   #12908a;   $teal-ink:   #0b706b;   // ha-map-card, links
+// https://coolors.co/fca311-b6d9e2-0084d1-1aa89c-33cc66-eb613d-ed6f4f
+$coral:  #eb613d;   $coral-ink:  #b83c18;   // home, introduction
+$blue:   #0084d1;   $blue-ink:   #00649f;   // posts, experience
+$amber:  #fca311;   $amber-ink:  #945400;   // presentations
+$green:  #33cc66;   $green-ink:  #187a42;   // tags, skills
+$teal:   #1aa89c;   $teal-ink:   #0b706b;   // ha-map-card, links
 $purple: #6b2a94;                           // education
 
 // Neutrals, all slightly warm
