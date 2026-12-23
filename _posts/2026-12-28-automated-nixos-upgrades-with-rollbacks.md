@@ -25,7 +25,7 @@ NixOS gives you atomic builds and instant generation rollbacks out of the box. T
 - [1. Safely refreshing the Cloudflare IP trust list](#1-safely-refreshing-the-cloudflare-ip-trust-list)
 - [2. Build gating, fail markers, and `restartIfChanged = false`](#2-build-gating-fail-markers-and-restartifchanged--false)
 - [3. Runtime health checks and automatic rollback](#3-runtime-health-checks-and-automatic-rollback)
-- [4. Pushing to the follower (secrets first)](#4-pushing-to-the-follower-secrets-first)
+- [4. Pushing to the follower](#4-pushing-to-the-follower)
 - [Hard-earned NixOS gotchas](#hard-earned-nixos-gotchas)
 - [Trade-offs and wrapping up](#trade-offs-and-wrapping-up)
 
@@ -45,7 +45,7 @@ I split the two machines into one **leader** and one **follower**. Only the lead
 
 | Role | Host | `updateFlake` | Timer (±10m jitter) | Behaviour |
 |------|------|---------------|---------------------|-----------|
-| Leader | `hub` | `true` | `04:00` / `05:00` | Refresh Cloudflare IPs → `nix flake update` → build **self and follower** → switch self → health check → commit → `git push` secrets + `nix-conf` |
+| Leader | `hub` | `true` | `04:00` / `05:00` | Refresh Cloudflare IPs → `nix flake update` → build **self and follower** → switch self → health check → commit → `git push` `nix-conf` |
 | Follower | `nas` | `false` | `05:00` / `05:45` | Never updates inputs. Builds and switches itself from whatever `flake.lock` it has; mails its own failures |
 
 Earlier, the leader ran `nixos-rebuild switch` on the follower over SSH. That turned out to be a bad coupling: `switch-to-configuration` exits non-zero if *any* unit hiccups during restart, so a transient journal-upload blip on the offsite NAS made the home server report its own already-successful upgrade as failed.
@@ -69,7 +69,7 @@ flowchart TD
     Switch -- "OK" --> HC{"Runtime health check<br/>(units + HTTP probes)"}
     HC -- "Timeout / Fail" --> RB["nixos-rebuild --rollback switch"] --> Fail
     HC -- "Healthy" --> Commit["Clear fail marker,<br/>commit trackedFiles"]
-    Commit --> Push["git push over WireGuard<br/>(secrets first, then nix-conf)"]
+    Commit --> Push["git push nix-conf<br/>over WireGuard"]
     Push --> Follower["05:00 Follower timer:<br/>build, switch, own mail"]
 ```
 
@@ -158,13 +158,12 @@ If anything is still unhealthy when the deadline hits, the script dumps the last
 
 There is also a standalone `nixos-deployment-health-check.service` unit reusing the exact same script, so you can run the check ad-hoc after manual changes.
 
-## 4. Pushing to the follower (secrets first)
+## 4. Pushing to the follower
 
-Once both the switch and health check pass on the leader, it commits `trackedFiles` (including the tail of the `switch` output in the commit message) and pushes over WireGuard to the follower using the existing backup SSH key:
+Once both the switch and health check pass on the leader, it commits `trackedFiles` (including the tail of the `switch` output in the commit message) and pushes the updated repo over WireGuard to the follower using the existing backup SSH key:
 
 - **Push, not pull:** The only unattended machine key already points from the leader to the offsite NAS (for backups). Push reuses it cleanly with no reverse key and no `sudo` on the follower.
-- **Fast-forward only:** Setting `receive.denyCurrentBranch updateInstead` on the non-bare checkouts lets a plain fast-forward `git push` advance the follower's working tree without `--force`.
-- **Secrets before `nix-conf`:** The separate secrets repository is pushed *first*, because `flake.lock` pins a specific revision of it — pushing `nix-conf` first would leave the follower unable to evaluate its own flake.
+- **Fast-forward only:** Setting `receive.denyCurrentBranch updateInstead` on the non-bare checkout lets a plain fast-forward `git push` advance the follower's working tree without `--force`.
 
 An assertion in the NixOS module also prevents ever setting `cloudflareIpsFile` on a follower, which would otherwise race the leader's fast-forward push.
 
