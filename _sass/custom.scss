@@ -421,6 +421,18 @@ a:focus-visible {
     background-color: #cfe6e3;
 }
 
+// Title first, date and tags right below it
+.post-list > li {
+    > h3, > h4, > p:first-child {
+        margin-bottom: 2px;
+    }
+
+    > .post-meta {
+        display: block;
+        margin-bottom: 10px;
+    }
+}
+
 // Titles in lists read as headings and take the section colour on hover
 .post-list h3 a, .post-list h4 a {
     &, &:visited {
