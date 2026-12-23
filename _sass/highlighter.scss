@@ -62,3 +62,30 @@ code.highlighter-rouge {
     
 }
 
+
+// Code in the site's own colours instead of minima's
+.highlighter-rouge .highlight {
+    .s, .sb, .sc, .sd, .s1, .s2, .se, .sh, .si, .sx, .sr {
+        color: $coral-ink;
+    }
+
+    .m, .mf, .mh, .mi, .mo, .il, .ss {
+        color: $amber-ink;
+    }
+
+    .na, .no, .nv, .vc, .vg, .vi {
+        color: $teal-ink;
+    }
+
+    .nb, .nt {
+        color: $blue-ink;
+    }
+
+    .nc, .ne, .nf, .ni, .kt {
+        color: $purple;
+    }
+
+    .c, .c1, .cm, .cs, .cp, .bp {
+        color: $grey-color;
+    }
+}

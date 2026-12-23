@@ -14,7 +14,7 @@ blockquote.block-note {
 blockquote.block-tip {
     border-color: $green;
     background-color: #edf7f1;
-    color: #215d42;
+    color: $text-color;
     font-style: inherit;
     padding: 10px;
 
@@ -25,14 +25,14 @@ blockquote.block-tip {
 
 
 blockquote.block-warning {
-    border-color:  #e0a800;
-    background-color: #fff8e1;
-    color: #5c4700;
+    border-color:  $amber;
+    background-color: #fff6e7;
+    color: $text-color;
     font-style: inherit;
     padding: 10px;
 
     h1, h2, h3, h4, h5, h6 {
-        color: #7d5f00;
+        color: $amber-ink;
     }
 }
 
