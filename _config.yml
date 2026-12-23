@@ -98,7 +98,7 @@ defaults:
     values:
       permalink: "/ha-map-card/:name/"
       layout: ha_map_card
-      header_color: '#1AA89C'
+      header_color: teal
       tags: [ "Home Assistant" ]
   - scope:
       type: posts

@@ -1,43 +1,44 @@
 blockquote.block-note {
-    border-color: $darkAccentColor;
-    background-color: $lightAccentColor;
+    border-color: $teal;
+    background-color: #eef7f6;
+    color: $text-color;
     font-style: inherit;
     padding: 10px;
 
     h1, h2, h3, h4, h5, h6 {
-        color: $darkAccentColor;
+        color: $teal-ink;
     }
     
 }
 
 blockquote.block-tip {
-    border-color: #42b983;
-    background-color: #e2f5ec;
+    border-color: $green;
+    background-color: #edf7f1;
     color: #215d42;
     font-style: inherit;
     padding: 10px;
 
     h1, h2, h3, h4, h5, h6 {
-        color: #359469;
+        color: $green-ink;
     }
 }
 
 
 blockquote.block-warning {
-    border-color:  #e7c000;
-    background-color: rgba(255, 229, 100, .25);
-    color: #6b5900;
+    border-color:  #e0a800;
+    background-color: #fff8e1;
+    color: #5c4700;
     font-style: inherit;
     padding: 10px;
 
     h1, h2, h3, h4, h5, h6 {
-        color: #b29400;
+        color: #7d5f00;
     }
 }
 
 blockquote.block-danger {
     border-color:  #c00;
-    background-color: #ffe0e0;
+    background-color: #fdeeee;
     color: #600;
     font-style: inherit;
     padding: 10px;

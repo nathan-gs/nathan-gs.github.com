@@ -2,7 +2,32 @@ $spacing-unit: 30px;
 
 // Footer
 .site-footer {
-    background-color: $lightAccentColor;
+    background-color: $tint;
+    border-top-color: $border;
+
+    // Quiet links: the section colour only shows up on hover
+    a, a:visited {
+        color: $grey-color-dark;
+    }
+
+    p a, p a:visited {
+        text-decoration: underline;
+        text-decoration-color: #c4beb7;
+        text-underline-offset: 3px;
+    }
+
+    .social-media-list i {
+        color: $grey-color;
+    }
+
+    a:hover, a:hover i {
+        color: var(--section-ink);
+        text-decoration-color: currentColor;
+    }
+}
+
+.footer-heading {
+    color: $heading;
 }
 
 .footer-col-1 {
@@ -76,7 +101,7 @@ $spacing-unit: 30px;
     left: 0;
     width: 100%;
     height: 100%;
-    border:1px solid $lightAccentColor; 
+    border:1px solid $border; 
     //border-width:1px;
     margin-bottom:5px; 
 }
@@ -84,25 +109,69 @@ $spacing-unit: 30px;
 // Pagination
 .pagination {
     float: right;
+    font-variant-numeric: tabular-nums;
+
+    a, strong {
+        display: inline-block;
+        min-width: 32px;
+        line-height: 32px;
+        text-align: center;
+        border-radius: 5px;
+    }
+
+    a:hover {
+        background-color: $tint;
+        text-decoration: none;
+    }
+
+    > span {
+        color: $edge;
+    }
+
+    strong {
+        background-color: var(--section-ink);
+        color: #fff;
+    }
 }
 
 .page-content {
 
     table:not(.rouge-table) {
-        table-layout: fixed;
-        width: 100%;
+        border-width: 1px 0;
+        color: $text-color;
+        font-variant-numeric: tabular-nums;
 
-        td,th {
+        td, th {
             vertical-align: top;
+            border-width: 1px 0;
         }
 
-        // Leave the header underline to minima's own greyscale table palette
-        // (#dedede borders, #c9c9c9 under the header). The accent colour here
-        // was the only non-grey in the table and read as a mismatch.
+        // Wide tables scroll inside their own box instead of squeezing columns
+        @include media-query($on-palm) {
+            display: block;
+            overflow-x: auto;
+
+            td, th {
+                padding: 8px 10px;
+            }
+        }
+
+        // No accent colour here: borders, header and stripes stay within the
+        // neutrals, anything else read as a mismatch.
+        th {
+            background-color: $tint;
+            border-color: $border;
+            border-bottom-color: $edge;
+            color: $heading;
+        }
 
         tbody {
             tr:nth-child(odd) {
-                background-color: $lightAccentColor;
+                background-color: $background-color;
+            }
+
+            tr:nth-child(even) {
+                background-color: #fcfbfa;
             }
         }
     }
@@ -128,7 +197,7 @@ $spacing-unit: 30px;
     > li > ul > li > ul > li > ul > li > ul > li:before {
         content: "\f07b"; /* FontAwesome Unicode */
         font-family: "Font Awesome 5 Free";
-        color: $darkAccentColor;
+        color: $teal;
         display: inline-block;
         margin-left: -1.3em; /* same as padding-left set on li */
         width: 1.3em; /* same as padding-left set on li */
@@ -136,13 +205,22 @@ $spacing-unit: 30px;
     }
 
     .fas {
-        color: $darkAccentColor;
+        color: $teal;
         margin-left: -1.3em;
     }
 }
 
 .home ul.post-list li {
     clear: both;
+}
+
+pre, code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+}
+
+code {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
 pre {
@@ -161,11 +239,10 @@ pre {
 }
 
 .tag-list {
-    li {
-        float: left;
-        width: 220px;
-    }
-
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 5px 20px;
+    margin-left: 0;
     list-style: none;
     margin-bottom: 15px;
 }
@@ -176,22 +253,93 @@ pre {
     }
 }
 
+.site-header {
+    border-top-color: var(--section);
+}
+
 .site-title, .site-title:visited, .site-header .site-nav a, .site-header .site-nav a:visited {
-    color: #424242;
+    color: $grey-color-dark;
+}
+
+.site-title {
+    font-family: $heading-font;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+}
+
+.site-title:hover, .site-header .site-nav a:hover {
+    color: var(--section-ink);
+    text-decoration: none;
+}
+
+.site-header .site-nav a[aria-current] {
+    color: var(--section-ink);
+    box-shadow: 0 2px 0 var(--section);
+}
+
+a:focus-visible {
+    outline: 2px solid var(--section-ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+::selection {
+    background-color: #cfe6e3;
+}
+
+// Titles in lists read as headings and take the section colour on hover
+.post-list h3 a, .post-list h4 a {
+    &, &:visited {
+        color: $heading;
+    }
+
+    &:hover {
+        color: var(--section-ink);
+        text-decoration: none;
+    }
+}
+
+.post-meta .tags a:hover {
+    color: $green-ink;
+}
+
+blockquote {
+    border-left-color: $edge;
+    letter-spacing: normal;
 }
 
 .anchorjs-link:hover {
-    color: $darkAccentColor;
+    color: var(--section-ink);
     text-decoration: none;
 }
 
 .anchorjs-link {
-    color: $accentColor;
+    color: var(--section);
     text-decoration: none;
 }
 
 // Headers
 
+h1, h2, h3, h4, h5, h6 {
+    font-family: $heading-font;
+    font-weight: 500;
+    line-height: 1.25;
+    color: $heading;
+    text-wrap: pretty;
+}
+
+.post-title {
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+}
+
+.post-content h2 {
+    margin-top: $spacing-unit * 1.4;
+}
+
+.post-content h3 {
+    margin-top: $spacing-unit;
+}
 
 h1, .post-title {
     font-size: 36px;
