@@ -23,6 +23,9 @@
                     
                     <li>
                         {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
+                        <p>
+                            <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+                        </p>
                         <span class="post-meta">
                             {{ post.date | date: date_format }}
                             {%- if post.tags -%}
@@ -33,10 +36,6 @@
                                 </span>
                             {%- endif -%}
                         </span>
-                    
-                        <p>
-                            <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
-                        </p>
                     </li>
                 {% endunless %}
             {% endif %}

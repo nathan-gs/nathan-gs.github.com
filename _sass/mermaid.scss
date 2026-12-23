@@ -1,12 +1,42 @@
 code.language-mermaid {
     display: block;
     width: auto;
-    background: white !important;
-    border-left-width: 5px;
-    border-left-style: solid;
-    border-left: 5px solid $lightAccentColor;
-    border-right: 1px solid $lightAccentColor;
-    border-top: 1px solid $lightAccentColor;
-    border-bottom: 1px solid $lightAccentColor;
-    border-radius: 5px;
+    padding: 10px 0;
+    overflow-x: auto;
+    background: none;
+    border: 0;
+
+    // Large diagrams may be wider than the text, so they are visible in full.
+    // --diagram-width is set in _includes/mermaid.html.
+    @media screen and (min-width: $content-width) {
+        box-sizing: border-box;
+        width: #{"min(max(100%, var(--diagram-width, 100%)), 100vw - 60px)"};
+        margin-left: 50%;
+        transform: translateX(-50%);
+    }
+
+    svg {
+        display: block;
+        margin: 0 auto;
+        min-width: calc(var(--diagram-width, 0px) * 0.8);
+
+        @media screen and (min-width: $content-width) {
+            min-width: 0;
+        }
+    }
+
+    .node rect, .cluster rect, rect.actor {
+        rx: 4px;
+        ry: 4px;
+    }
+
+    // Opaque, so lines do not run through their own label
+    .edgeLabel, .edgeLabel rect {
+        background-color: #fff;
+        opacity: 1;
+    }
+}
+
+.page-content pre.language-mermaid-box {
+    overflow: visible;
 }

@@ -8,7 +8,8 @@
         <div class="footer-col-wrapper">
             <div class="footer-col footer-col-1">
                 <a href="{{ "/" | relative_url }}">
-                    <img width="120" height="120" src="{{ "/assets/nathan-circle-120.png" | relative_url }}"
+                    <img width="120" height="120" src="{{ "/assets/nathan-circle-120.png" | relative_url }}?v=2026"
+                        srcset="{{ "/assets/nathan-circle-240.png" | relative_url }}?v=2026 2x"
                         alt="Nathan Bijnens" />
                 </a>
             </div>
@@ -50,12 +51,12 @@
 
             <div class="footer-col footer-col-3">
                 <h2 class="footer-heading">{{ site.title | escape }}</h2>
-                <p><a href="/cv">CEO</a> of <a href="https://scrydon.com/">Scrydon</a>, building the Cognitive Enterprise,
-                    a sovereign <a href="{% include tag_url tag="AI OS" %}">AI OS</a> &amp; Decision Intelligence platform.
-                    Fascinated with <a href="{% include tag_url tag="AI" %}">AI</a>, <a href="{% include tag_url tag="Agentic AI" %}">Agentic AI</a>,
+                <p><a href="/cv">CEO</a> of <a href="https://scrydon.com/">Scrydon</a>, building the sovereign AI &amp; Data platform
+                    for organisations society depends on.
+                    <span class="bio-more">Fascinated with <a href="{% include tag_url tag="AI" %}">AI</a>, <a href="{% include tag_url tag="Agentic AI" %}">Agentic AI</a>,
                     <a href="{% include tag_url tag="Big Data" %}">Big Data</a>, Event Driven Systems, <a href="{% include tag_url tag="NixOS" %}">NixOS</a>
                     and <a href="{% include tag_url tag="Home Automation" %}">home automation</a>.
-                    <a href="/presentations">Speaker</a> on AI, Big Data and Spark.</p>
+                    <a href="/presentations">Speaker</a> on AI, Big Data and Spark.</span></p>
             </div>
         </div>
 

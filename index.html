@@ -10,6 +10,9 @@ regenerate: true
     {% for post in paginator.posts %}
         <li>
         {% assign date_format = site.minima.date_format | default: "%b %-d, %Y" %}
+        <h3>
+            <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+        </h3>
         <span class="post-meta">
           <span class="date">{{ post.date | date: date_format }}</span>
           {%- if post.tags -%}
@@ -20,10 +23,6 @@ regenerate: true
             </span>
           {%- endif -%}
         </span>
-    
-        <h3>
-            <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
-        </h3>
         <p class="post-excerpt">{{ post.excerpt | markdownify }}</p>
         </li>
     {% endfor %}
@@ -31,29 +30,42 @@ regenerate: true
          
     
     {% if paginator.total_pages > 1 %}
-    <div class="pagination">
+    <nav class="pagination" aria-label="Pages">
       {% if paginator.previous_page %}
-        <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-circle-left fa-fw"></i></a>
-      {% else %}
-        <span><i class="fas fa-arrow-circle-left fa-fw"></i></span>
+        <a class="newer" rel="prev" href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-left fa-fw" aria-hidden="true"></i> Newer posts</a>
       {% endif %}
-    
-      {% for p in (1..paginator.total_pages) %}
-        {% if p == paginator.page %}
-          <strong>{{ p }}</strong>
-        {% elsif p == 1 %}
-          <a href="{{ "/" | relative_url }}">{{ p }}</a>
-        {% else %}
-          <a href="{{ site.paginate_path | prepend: site.baseurl | replace: '//', '/' | replace: ':num', p }}">{{ p }}</a>
-        {% endif %}
-      {% endfor %}
-    
+        <details class="position">
+          <summary>Page {{ paginator.page }} of {{ paginator.total_pages }} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="pages">
+          {% for p in (1..paginator.total_pages) %}
+            {% if p == 1 %}
+              {% assign page_url = "/" | relative_url %}
+            {% else %}
+              {% assign page_url = site.paginate_path | prepend: site.baseurl | replace: '//', '/' | replace: ':num', p %}
+            {% endif %}
+            <a href="{{ page_url }}"{% if p == paginator.page %} aria-current="page"{% endif %}>{{ p }}</a>
+          {% endfor %}
+          </div>
+        </details>
       {% if paginator.next_page %}
-        <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-circle-right fa-fw"></i></a>
-      {% else %}
-        <span><i class="fas fa-arrow-circle-right fa-fw"></i></span>
+        <a class="older" rel="next" href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older posts <i class="fas fa-arrow-right fa-fw" aria-hidden="true"></i></a>
       {% endif %}
-    </div>
+    </nav>
+    <script>
+      // Close the page list on Escape or a click elsewhere
+      (function () {
+        var list = document.querySelector('.pagination .position');
+        document.addEventListener('click', function (e) {
+          if (!list.contains(e.target)) { list.open = false; }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && list.open) {
+            list.open = false;
+            list.querySelector('summary').focus();
+          }
+        });
+      })();
+    </script>
     {% endif %}
 </div>
 

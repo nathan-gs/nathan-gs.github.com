@@ -3,12 +3,19 @@
         startOnLoad: true,
         theme: 'base',
         themeVariables: {
-            'primaryColor': '#B6D9E2',
-            secondaryColor: '#faf5f5',
-            'tertiaryColor': '#f8f8f8',
+            'primaryColor': '#f3f0eb',
+            primaryBorderColor: '#c9c1b6',
+            clusterBkg: '#fbfaf8',
+            clusterBorder: '#e8e5e1',
+            titleColor: '#23211f',
+            edgeLabelBackground: '#fff',
+            noteBkgColor: '#fff6e7',
+            noteBorderColor: '#fca311',
+            secondaryColor: '#f8f7f5',
+            'tertiaryColor': '#f8f7f5',
             background: '#fff',
-            'primaryTextColor': '#000',
-            'lineColor': '#000',
+            'primaryTextColor': '#23211f',
+            'lineColor': '#403d39',
             fontSize: '14px',
             fontFamily: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"'
         },
@@ -18,7 +25,21 @@
         }
     };
     mermaid.initialize(config);
-    window.mermaid.init(undefined, document.querySelectorAll('.language-mermaid'));
+    window.mermaid.init(undefined, document.querySelectorAll('.language-mermaid')).then(function () {
+        // Mermaid scales a diagram down to the text width, which makes the
+        // large ones unreadable. Tell the stylesheet how wide each would like
+        // to be (max-width is its natural size), see _sass/mermaid.scss.
+        document.querySelectorAll('.language-mermaid svg').forEach(function (svg) {
+            var natural = parseFloat(svg.style.maxWidth);
+            var box = svg.closest('.language-mermaid');
+            if (natural) {
+                box.style.setProperty('--diagram-width', Math.round(natural * 0.9) + 'px');
+            }
+            if (box.parentElement.tagName === 'PRE') {
+                box.parentElement.classList.add('language-mermaid-box');
+            }
+        });
+    });
 
     /*
 

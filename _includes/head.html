@@ -12,18 +12,19 @@
     {% endif %}    
     <style>
 {% if page.categories contains 'presentations' %}
-    {% assign header_color = '#fca311' %}
+    {% assign header_color = 'amber' %}
 {% elsif page.layout == 'post' %}
-    {% assign header_color = '#0084d1' %}
+    {% assign header_color = 'blue' %}
 {% elsif page.layout == 'tag' %}
-    {% assign header_color = '#33cc66' %}
+    {% assign header_color = 'green' %}
 {% elsif page.header_color %}
     {% assign header_color = page.header_color %}
 {% else %}
-    {% assign header_color = '#eb613d' %}
+    {% assign header_color = 'coral' %}
 {% endif %}
-        .site-header {
-            border-top-color: {{ header_color }};
+        :root {
+            --section: var(--{{ header_color }});
+            --section-ink: var(--{{ header_color }}-ink);
         }
     </style>
 

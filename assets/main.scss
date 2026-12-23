@@ -2,17 +2,48 @@
 # Only the main Sass file needs front matter (the dashes are enough)
 ---
 
-// Colors 
-// Old colors: https://coolors.co/ac9999-c0b0b0-d3c7c7-faf5f5-f9f7f7-f8f8f8
+// Colors
+// One hue per section of the site, the same ones as in cv/nathan.css. Each
+// has an -ink variant, the same hue darkened until small text is readable on a
+// light background; the plain one is for bars and markers.
 // https://coolors.co/fca311-b6d9e2-0084d1-1aa89c-33cc66-eb613d-ed6f4f
-$lightAccentColor: #faf5f5;
-$accentColor: #ED6F4F;
-$darkAccentColor: #1AA89C;
-$codeBackground: #f8f8f8;
+$coral:  #eb613d;   $coral-ink:  #b54b2f;   // home, introduction
+$blue:   #0084d1;   $blue-ink:   #0071b3;   // posts, experience
+$amber:  #fca311;   $amber-ink:  #96610a;   // presentations
+$green:  #33cc66;   $green-ink:  #1f7c3e;   // tags, skills
+$teal:   #1aa89c;   $teal-ink:   #137970;   // ha-map-card, links
+$purple: #6b0094;                           // education
+
+// Neutrals, all slightly warm
+$edge:        #d3cdc5;   // left edge of code and quotes
+$tint:        #f8f7f5;
+$border:      #e8e5e1;
+$heading:     #23211f;
+
+// Minima
+$text-color:       #2e2c29;
+$background-color: #fff;
+$brand-color:      $teal-ink;
+$grey-color:       #6b6660;
+$grey-color-light: $border;
+$grey-color-dark:  #403d39;
+$base-line-height: 1.6;
+
+$heading-font: "Maven Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
 // Layout
 $content-width: 1024px;
 
+// _includes/head.html points --section and --section-ink at one of these pairs.
+:root {
+    --coral: #{$coral};   --coral-ink: #{$coral-ink};
+    --blue: #{$blue};     --blue-ink: #{$blue-ink};
+    --amber: #{$amber};   --amber-ink: #{$amber-ink};
+    --green: #{$green};   --green-ink: #{$green-ink};
+    --teal: #{$teal};     --teal-ink: #{$teal-ink};
+}
+
+@import "fonts";
 @import "highlighter";
 @import "notes";
 @import "mermaid";

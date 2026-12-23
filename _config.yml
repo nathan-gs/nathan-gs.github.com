@@ -4,7 +4,7 @@ author: Nathan Bijnens
 url: https://nathan.gs
 
 description: > # this means to ignore newlines
-  [CEO](/cv/) of [Scrydon](https://scrydon.com/), building the Cognitive Enterprise, a sovereign AI OS & Decision Intelligence platform.
+  [CEO](/cv/) of [Scrydon](https://scrydon.com/), building the sovereign AI & Data platform for organisations society depends on.
   Fascinated with AI, Agentic AI, Big Data, Event Driven Systems, NixOS and home automation. [Speaker](/presentations/)
   on AI, Big Data and Spark.
 
@@ -98,7 +98,7 @@ defaults:
     values:
       permalink: "/ha-map-card/:name/"
       layout: ha_map_card
-      header_color: '#1AA89C'
+      header_color: teal
       tags: [ "Home Assistant" ]
   - scope:
       type: posts
