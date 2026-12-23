@@ -32,3 +32,13 @@ The Team Data Science Process describes the lifecycle of a machine learning proj
 - **Automate it**: treat a model like any other piece of software, with a build and release pipeline.
 
 Azure Databricks does the heavy lifting on the data and training side, while Azure Machine Learning takes care of the model management and the deployment.
+
+### Observability & feedback loops
+Deploying the model is not the end, it's where the important part starts. A traditional application fails with an error, a model fails silently: it keeps returning predictions, they just get worse. So you need to observe more than uptime and latency:
+- **Inputs**: does the data still look like the data the model was trained on? Customers change, sensors get replaced and upstream systems evolve, this is known as data drift.
+- **Predictions**: is the distribution of the outcomes shifting? Log every prediction together with its inputs and the version of the model.
+- **Outcomes**: was the prediction right? This is the only real measure of quality, but the answer often comes days or weeks later.
+
+That last one closes the **feedback loop**: capture what actually happened, join it with the logged predictions, and use it both to measure the model and as new training data. When the performance drops, retrain, compare the new model with the one in production and only promote it when it's better.
+
+Do watch out for loops that reinforce themselves. If a model decides who gets an offer, you only learn about the people who got one. Keeping a small random control group helps to keep the training data honest.
