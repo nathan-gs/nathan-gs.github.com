@@ -1,5 +1,17 @@
 $spacing-unit: 30px;
 
+// One accent per page: links take the colour of the section. Visited links look
+// the same, a second shade only made lists look randomly two-toned.
+a {
+    &, &:visited {
+        color: var(--section-ink);
+    }
+
+    &:hover {
+        color: $heading;
+    }
+}
+
 // Footer
 .site-footer {
     background-color: $tint;
@@ -433,8 +445,9 @@ a:focus-visible {
     }
 }
 
-// Titles in lists read as headings and take the section colour on hover
-.post-list h3 a, .post-list h4 a {
+// In lists everything is a link, so colour adds nothing: keep them neutral and
+// only show the section colour on hover
+.post-list h3 a, .post-list h4 a, .post-related .post-list p a, .tag-list a {
     &, &:visited {
         color: $heading;
     }
@@ -454,14 +467,15 @@ blockquote {
     letter-spacing: normal;
 }
 
-.anchorjs-link:hover {
-    color: var(--section-ink);
-    text-decoration: none;
-}
-
 .anchorjs-link {
-    color: var(--section);
-    text-decoration: none;
+    &, &:visited {
+        color: var(--section);
+        text-decoration: none;
+    }
+
+    &:hover {
+        color: var(--section-ink);
+    }
 }
 
 // Headers
