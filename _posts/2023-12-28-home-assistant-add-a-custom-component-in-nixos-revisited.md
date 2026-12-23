@@ -8,7 +8,7 @@ tags:
  - Home Automation
 ---
 
-Since NixOS 23.11 there is a [new way of packaging Home Assistant custom components](https://github.com/NixOS/nixpkgs/tree/master/pkgs/servers/home-assistant/custom-components), making some of the work written in [earlier](/2023/03/29/home-assistant-add-a-custom-component-in-nixos/) [blog](/2023/07/03/home-assistant-add-a-custom-component-in-nixos-part2/) posts irrelevant. Let's repackage the [electrolux_status](https://github.com/mauro-midolo/homeassistant_electrolux_status) and it's dependency [tomeko12/pyelectroluxconnect](https://github.com/tomeko12/pyelectroluxconnect). 
+Since NixOS 23.11 there is a [new way of packaging Home Assistant custom components](https://github.com/NixOS/nixpkgs/tree/master/pkgs/servers/home-assistant/custom-components), making some of the work written in [earlier](/2023/03/29/home-assistant-add-a-custom-component-in-nixos/) [blog](/2023/07/03/home-assistant-add-a-custom-component-in-nixos-part2/) posts irrelevant. Let's repackage the [electrolux_status](https://web.archive.org/web/20230114154113/https://github.com/mauro-midolo/homeassistant_electrolux_status) (the original repository is no longer online) and it's dependency [tomeko12/pyelectroluxconnect](https://github.com/tomeko12/pyelectroluxconnect). 
 
 If you're looking for a way to add custom components to your [Home Assistant](https://home-assistant.io/) setup, then NixOS has a good solution. [NixOS](https://nixos.org) is an open source Linux distribution that is designed to be _functional_. This can be a good alternative to have a more declarative configuration in contrast to [HACS](https://hacs.xyz/). 
 

@@ -47,7 +47,7 @@ gem 'jekyll-paginate'
     Bundix is going to generate a `gemset.nix`, and move the gems into the _nix store_.
 1. Cleanup: `rm -rf vendor/*`
 
-Bringing this all together into a [simple script](https://github.com/nathan-gs/nathan-gs.github.com/blob/master/bin/initialize-or-update.sh):
+Bringing this all together into a [simple script](https://github.com/nathan-gs/nathan-gs.github.com/blob/c3f069f/bin/initialize-or-update.sh):
 
 ```bash
 #!/usr/bin/env bash
@@ -91,6 +91,6 @@ Now you can just run `nix-shell` to have a working jekyll environment.
 
 ### Credits
 
-* [Building a Jekyll Environment with NixOS](https://stesie.github.io/2016/08/nixos-github-pages-env) by [Stefan Siegl](https://stesie.github.io/)
+* [Building a Jekyll Environment with NixOS](https://web.archive.org/web/20211002182345/https://stesie.github.io/2016/08/nixos-github-pages-env) by [Stefan Siegl](https://stesie.github.io/)
     
     Main difference is that it's no longer necessary to remove `, group: :jekyll_plugins` from your `Gemfile`

@@ -85,9 +85,6 @@ For now the camera works with `libcamera` and Firefox.
 nix-shell -p libcamera -p firefox --command "libcamerify firefox"
 ```
 
-> #### TODO: Will update in the near future
-> I have a general idea, but will need to experiment a bit more with video4l
-
 ### Step 5c: Configure a different Display Scale
 
 By default Gnome only lists `100%` and `200%`, to enable more options execute this as your main user once:

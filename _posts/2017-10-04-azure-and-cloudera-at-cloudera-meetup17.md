@@ -10,7 +10,7 @@ tags:
 ---
 
 [Big Industries](http://bigindustries.be) hosted an evening of [Cloudera in the Cloud](https://www.meetup.com/Belgium-Cloudera-User-Group/events/240605775/). 
-I presented on "Cloudera, Azure and Big Data", showcasing how well Cloudera integrates with Azure data services, and how easy it is to deploy the full power of Cloudera's enterprise data hub, as well as using [Cloudera Altus on Azure](https://vision.cloudera.com/introducing-cloudera-altus-on-microsoft-azure/). 
+I presented on "Cloudera, Azure and Big Data", showcasing how well Cloudera integrates with Azure data services, and how easy it is to deploy the full power of Cloudera's enterprise data hub, as well as using [Cloudera Altus on Azure](https://web.archive.org/web/20180428054033/http://vision.cloudera.com:80/introducing-cloudera-altus-on-microsoft-azure/). 
 
 
 {% include slideshare code='h1Fw1vmfv5uVlM' aspect_ratio='16:9' %}
