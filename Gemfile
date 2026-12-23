@@ -20,6 +20,11 @@ gem "kramdown-parser-gfm", "1.1.0"
 # Not a dependency of jekyll since Ruby 3.0; only needed for `jekyll serve`.
 gem "webrick", "~> 1.9"
 
+# No longer bundled with Ruby since 3.4, but still required by safe_yaml and
+# liquid. (csv is too, but jekyll already depends on it.)
+gem "base64", "~> 0.3"
+gem "bigdecimal", "~> 4.0"
+
 group :jekyll_plugins do
   gem "jekyll-paginate", "1.1.0"
   gem "jekyll-redirect-from", "0.16.0"
