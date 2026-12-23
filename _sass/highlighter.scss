@@ -73,8 +73,9 @@ code.highlighter-rouge {
         color: $amber-ink;
     }
 
-    .na, .no, .nv, .vc, .vg, .vi {
+    .na, .no, .kc, .nv, .vc, .vg, .vi {
         color: $teal-ink;
+        font-weight: normal;
     }
 
     .nb, .nt {

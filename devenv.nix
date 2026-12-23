@@ -1,34 +1,41 @@
 { pkgs, lib, config, inputs, ... }:
 
-{  
+let
+  # Keep in step with .ruby-version, which is what Cloudflare Pages uses.
+  ruby = pkgs.ruby_3_4;
+
+  # The gems from Gemfile.lock, so a local build runs exactly the versions
+  # Cloudflare Pages installs. gemset.nix is generated from Gemfile.lock: run
+  # `update-gems` rather than editing either by hand.
+  gems = pkgs.bundlerEnv {
+    name = "nathan-gs-gems";
+    inherit ruby;
+    gemdir = ./.;
+    gemConfig = pkgs.defaultGemConfig // {
+      # sass-embedded writes cli.rb into a directory it no longer creates. Newer
+      # nixpkgs carries this same fix; drop it once devenv.lock has moved past it.
+      sass-embedded = attrs:
+        let base = pkgs.defaultGemConfig.sass-embedded attrs;
+        in base // {
+          postPatch = base.postPatch + ''
+            sed -i "/^file File.absolute_path('cli.rb', ARCHDIR)/a\\  mkdir_p ARCHDIR" ext/sass/Rakefile
+          '';
+        };
+    };
+  };
+in
+{
 
   # https://devenv.sh/packages/
-  packages = [ 
-    pkgs.git 
-    pkgs.rubyPackages.jekyll 
-    pkgs.rubyPackages.jekyll-seo-tag 
-    pkgs.rubyPackages.jekyll-paginate 
-    pkgs.rubyPackages.minima
-    pkgs.rubyPackages.webrick 
-    pkgs.rubyPackages.github-pages 
+  packages = [
+    pkgs.git
+    gems
   ];
 
   languages.python.enable = true;
   languages.python.package = pkgs.python3.withPackages (ps: with ps; [
     requests
   ]);
-
-  # Suppress warnings from Ruby bundled gems with unbuilt native extensions (debug, racc, rbs)
-  # These are shipped with Ruby 3.3 but not compiled in Nix - they're not needed for Jekyll
-  env.RUBYOPT = "-W0";
-
-  # Jekyll auto-requires bundler whenever a Gemfile is present, which then fails to
-  # resolve Gemfile.lock against bundler-installed gems -- ours come from Nix via GEM_PATH.
-  # The Gemfile exists only to pin the Cloudflare Pages build to these same versions;
-  # locally we run jekyll straight off the Nix gems. See the comment in ./Gemfile.
-  env.JEKYLL_NO_BUNDLER_REQUIRE = "true";
-
-  
 
   # https://devenv.sh/languages/
   # languages.rust.enable = true;
@@ -53,6 +60,13 @@
     cd ../nathan.gs-website-raw
     git add -A
     git commit -a -m "$(date "+%Y-%m-%d %H:%M")"
+  '';
+
+  # Update every gem as far as the Gemfile allows, then regenerate gemset.nix.
+  scripts.update-gems.exec = ''
+    cd $DEVENV_ROOT
+    BUNDLE_FORCE_RUBY_PLATFORM=true ${ruby}/bin/bundle lock --update
+    ${pkgs.bundix}/bin/bundix --lockfile=Gemfile.lock --gemset=gemset.nix
   '';
 
   scripts.publish-prod.exec = ''

@@ -6,7 +6,8 @@
 <ul class="post-list">
 {% for min_tags in (1..tags_match_min) reversed %}    
     {% for post in site.posts %}
-        {% if related_post_count <= max_posts and post.url != page.url %}
+        {%- if related_post_count > max_posts -%}{%- break -%}{%- endif -%}
+        {% if post.url != page.url %}
             {%- comment %}# Calculate related_tags {% endcomment %}
             {% assign related_tags = 0 %}
             {% for tag in page.tags %}
