@@ -1,7 +1,9 @@
 ---
 layout: post
-title: "Data Mesh in Azure at Microsoft Customer Success Day '22"
+title: "Data Mesh in Azure: architecture, domains and data products"
+description: "How to build a Data Mesh in Azure: data domains, data products and landing zones using Cloud-scale Analytics, with a reference architecture for a small company."
 categories: [presentations]
+last_modified_at: 2026-12-23
 tags:
   - Azure
   - Data Mesh
@@ -11,18 +13,61 @@ tags:
   - Architecture
 ---
 
-During Microsoft Belgium & Luxembourg's Customer Success Day we presented a session on **Data Mesh**.
-
-Data Mesh is a new decentralized socio-technical approach to managing data, designed to work with organizational complexity and continuous growth. It enables large organizations to get value from their data, at scale, through reusability, analytics and ML. It is building on the **Domain Driven Design (DDD)** methodology
+A **Data Mesh in Azure** gives each business domain its own landing zone to build and share data products, while a central management zone takes care of governance. That was the core of the session we presented during Microsoft Belgium & Luxembourg's Customer Success Day in June 2022, using Microsoft's Cloud-scale Analytics framework.
 
 {% include slideshare code='3h4t3jk71URu4Y' aspect_ratio='16:9' %}
 
-<!--more-->
+### About the presentation
 
-Data Mesh is a design pattern that emphasizes the importance of data governance and data ownership in an organization. It is based on the idea that data should be treated as a first-class citizen in the same way that traditional software applications are. This approach borrows a lot from Domain Driven Design (DDD), a software development methodology that focuses on creating a shared understanding of the business domain and using that understanding to inform the design of software systems.
+The talk starts from what we heard from customers: they wanted robust governance and lower data engineering costs, but were stuck with data silos and disparate systems. The first half covers why centralised data platforms struggle and what Data Mesh proposes instead. The second half makes it concrete on Azure.
 
-One way that data mesh can be linked to DDD is by using the concepts of bounded contexts and strategic design. In DDD, a bounded context is a boundary within which a specific domain model applies. This helps to create a clear separation of concerns within the system and ensures that different parts of the system are not unnecessarily coupled.
+### The problem: centralisation as the default answer
 
-Data Mesh takes this concept a step further by establishing data ownership within each bounded context. This means that a particular team or group is responsible for the data within their bounded context, and they are empowered to make decisions about how that data is used and shared. This helps to align data governance with the business domain and ensures that data is treated as a strategic asset rather than an afterthought. The idea of Data Mesh was introduced by Zhamak Deghani in a very interesting blog post: [How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh](https://martinfowler.com/articles/data-monolith-to-mesh.html).
+You can't escape data integration. Every application has a database designed for its own needs, so moving data between two applications always involves a transformation, whether that is ETL or ELT, batch or real-time.
 
-Data Mesh introduces the concept of Data Products, where data is no longer a side-effect and using a product management approach. By making data products available to other teams and groups, teams are able to share insights and knowledge, and build on the work of others to create new and innovative solutions. This helps to create a culture of continuous learning and improvement within the organization.
+The usual answer is to centralise: one team, one platform, one ETL framework, one canonical model. In a large organisation that central team becomes the bottleneck. It sits between the people who produce the data and the people who use it, without the business knowledge of either. Ownership becomes technical rather than about the data itself, and small changes become risky because nobody can see all the dependencies.
+
+### The argument: domains own their data
+
+Data Mesh is a decentralised socio-technical approach to managing data, designed to work with organisational complexity and continuous growth. Zhamak Dehghani introduced it in [How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh](https://martinfowler.com/articles/data-monolith-to-mesh.html).
+
+It builds on **Domain Driven Design (DDD)**. In DDD, a bounded context is the boundary within which a specific domain model applies. Data Mesh adds data ownership to that boundary: the team responsible for the domain is also responsible for its data, and decides how it is used and shared.
+
+What a domain shares is a **data product**. Data is no longer a side effect of an application, but something with an owner, users and a quality level. A data product should be discoverable in a central catalog, have monitored service levels, use open standards and come with clear access policies.
+
+Some considerations from the field on finding your domains:
+- Map them organically, while onboarding data providers and consumers, and use your business capabilities as a reference.
+- Isolate domains, and let them communicate through data products such as APIs or events.
+- Document a shared, ubiquitous language.
+- Set boundaries for both business and technical granularity.
+
+### Data Mesh architecture on Azure
+
+Cloud-scale Analytics translates this into two types of landing zones:
+
+- The **data management landing zone** holds what is shared: governance, the data catalog, policies and automation.
+- A **data landing zone** is the environment for one or more domains, rolled out from templates so that security, networking and monitoring are already in place. Inside it, *data integrations* ingest source data without transforming it, apart from quality and type checks, and *data products* combine those integrations, or other data products, to serve a business need.
+
+```mermaid
+flowchart TB
+    M[Data management landing zone: governance, catalog, policies]
+    subgraph F[Finance landing zone]
+        FI[Data integrations] --> FP[Data products]
+    end
+    subgraph O[Operations landing zone]
+        OI[Data integrations] --> OP[Data products]
+    end
+    M -.-> F
+    M -.-> O
+    FP --> OP
+```
+
+You don't need a big organisation to start. The reference architecture for a small company in the slides uses a *single* data landing zone: Event Hubs and Data Factory for integration, Data Lake Storage Gen2 for the read-optimised domain data, and Synapse Analytics and Databricks as shared services. The data product teams work on top of those, and Purview provides the governance.
+
+### What about the existing data warehouse?
+
+It doesn't have to go. It moves from the be-all and end-all to *yet another data product in your mesh*. One team can own it as a single data product, or it can serve as a wrapper around several data products owned by different teams. It can consume from other data products, and they can consume from it.
+
+The last part of the talk extends the same idea across organisations, with domains in different companies sharing data products directly.
+
+For a later take on the same problem, see [Data Mesh using Microsoft Fabric](/presentations/2023/12/11/data-mesh-using-microsoft-fabric/).
