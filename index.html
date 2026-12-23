@@ -31,29 +31,15 @@ regenerate: true
          
     
     {% if paginator.total_pages > 1 %}
-    <div class="pagination">
+    <nav class="pagination" aria-label="Pages">
       {% if paginator.previous_page %}
-        <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-circle-left fa-fw"></i></a>
-      {% else %}
-        <span><i class="fas fa-arrow-circle-left fa-fw"></i></span>
+        <a class="newer" rel="prev" href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-left fa-fw" aria-hidden="true"></i> Newer posts</a>
       {% endif %}
-    
-      {% for p in (1..paginator.total_pages) %}
-        {% if p == paginator.page %}
-          <strong>{{ p }}</strong>
-        {% elsif p == 1 %}
-          <a href="{{ "/" | relative_url }}">{{ p }}</a>
-        {% else %}
-          <a href="{{ site.paginate_path | prepend: site.baseurl | replace: '//', '/' | replace: ':num', p }}">{{ p }}</a>
-        {% endif %}
-      {% endfor %}
-    
+        <span class="position">Page {{ paginator.page }} of {{ paginator.total_pages }}</span>
       {% if paginator.next_page %}
-        <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-circle-right fa-fw"></i></a>
-      {% else %}
-        <span><i class="fas fa-arrow-circle-right fa-fw"></i></span>
+        <a class="older" rel="next" href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older posts <i class="fas fa-arrow-right fa-fw" aria-hidden="true"></i></a>
       {% endif %}
-    </div>
+    </nav>
     {% endif %}
 </div>
 

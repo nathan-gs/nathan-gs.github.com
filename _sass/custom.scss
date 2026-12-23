@@ -108,29 +108,40 @@ $spacing-unit: 30px;
 
 // Pagination
 .pagination {
-    float: right;
-    font-variant-numeric: tabular-nums;
+    // The outer columns are equally wide, which keeps the position centred
+    // on the first and last page too
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: baseline;
+    clear: both;
+    padding-top: $spacing-unit / 2;
+    border-top: 1px solid $border;
 
-    a, strong {
-        display: inline-block;
-        min-width: 32px;
-        line-height: 32px;
-        text-align: center;
-        border-radius: 5px;
+    a, a:visited {
+        color: $heading;
+        font-family: $heading-font;
+        font-weight: 500;
     }
 
     a:hover {
-        background-color: $tint;
+        color: var(--section-ink);
         text-decoration: none;
     }
 
-    > span {
-        color: $edge;
+    .newer {
+        grid-column: 1;
+        justify-self: start;
     }
 
-    strong {
-        background-color: var(--section-ink);
-        color: #fff;
+    .position {
+        grid-column: 2;
+        font-size: $small-font-size;
+        color: $grey-color;
+    }
+
+    .older {
+        grid-column: 3;
+        justify-self: end;
     }
 }
 
