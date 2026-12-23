@@ -47,12 +47,21 @@ collections:
 markdown: kramdown
 theme: minima
 
+sass:
+  sourcemap: development
+  # All raised by minima 2.5, which still uses the pre-module Sass syntax. They
+  # only become errors in Dart Sass 3, which jekyll-sass-converter doesn't allow.
+  silence_deprecations:
+    - import
+    - global-builtin
+    - color-functions
+    - slash-div
+
 exclude:
   - Gemfile
   - Gemfile.lock
-  # Setting `exclude` replaces Jekyll's defaults rather than extending them, so
-  # vendor/ must be listed explicitly: .bundle/config sets BUNDLE_PATH=vendor,
-  # and Cloudflare Pages installs the gems there at build time.
+  # .bundle/config sets BUNDLE_PATH=vendor, so that is where Cloudflare Pages
+  # installs the gems at build time.
   - vendor/
   - 'cv/Nathan Bijnens.pdf'
   - .vscode/

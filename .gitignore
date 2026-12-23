@@ -39,6 +39,7 @@ dist
 *.iml
 
 /_site/
+/.jekyll-cache/
 /.vscode/settings.json
 /vendor/
 
