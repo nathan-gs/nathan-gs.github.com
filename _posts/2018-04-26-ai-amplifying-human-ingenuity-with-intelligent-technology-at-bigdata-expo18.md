@@ -7,7 +7,7 @@ tags:
 - Machine Learning
 ---
 
-**[@WesleyBackelant](https://twitter.com/WesleyBackelant)** and I spoke at the first edition of [BigData-expo.be](https://www.bigdata-expo.be/en/program) on **AI** and some of it's **Ethical** challenges, as well as the **[Microsoft AI](https://microsoft.com/ai)** platform.
+**[@WesleyBackelant](https://twitter.com/WesleyBackelant)** and I spoke at the first edition of BigData-expo.be on **AI** and some of it's **Ethical** challenges, as well as the **[Microsoft AI](https://microsoft.com/ai)** platform.
 
 {% include slideshare code='ykB91yxF7EqMjB' aspect_ratio='16:9' %}
 

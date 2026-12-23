@@ -61,5 +61,5 @@ You are done, let's test it:
 
 
 Some extra useful links:
-* [tweag.io: Nix on the Windows Subsystem for Linux](https://www.tweag.io/posts/2017-11-10-nix-on-wsl.html)
+* [tweag.io: Nix on the Windows Subsystem for Linux](https://www.tweag.io/blog/2017-11-10-nix-on-wsl/)
 * [nixos.org/nix](https://nixos.org/nix/)

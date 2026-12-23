@@ -4,7 +4,7 @@ title: Predicting Occupancy on the Belgian railroads, based on spitsgids/iRail d
 excerpt: >
     [Pieter Colpaert](https://twitter.com/pietercolpaert), the **#opendata** specialist in Belgium did a call to the community to try and predict which train will have high occupancy.
     <br/>
-    I am not a Data Scientist, but decided to give it a try on [Azure Machine Learning](https://studio.azureml.net/), [my employer’s](https://microsoft.be/) Machine Learning offer in the Cloud. I used the free version to create this. Using Azure ML you can use the build in algorithms, or use Python or R scripts. We also have Jupyter notebooks available to quickly explore the data.
+    I am not a Data Scientist, but decided to give it a try on [Azure Machine Learning](https://learn.microsoft.com/en-us/previous-versions/azure/machine-learning/classic/), [my employer’s](https://microsoft.be/) Machine Learning offer in the Cloud. I used the free version to create this. Using Azure ML you can use the build in algorithms, or use Python or R scripts. We also have Jupyter notebooks available to quickly explore the data.
 
 tags:
 - Azure
@@ -22,11 +22,11 @@ tags:
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
 
-I am not a Data Scientist, but decided to give it a try on [Azure Machine Learning](https://studio.azureml.net/), [my employer’s](https://microsoft.be/) Machine Learning offer in the Cloud. I used the free version to create this. Using Azure ML you can use the build in algorithms, or use Python or R scripts. We also have Jupyter notebooks available to quickly explore the data.
+I am not a Data Scientist, but decided to give it a try on [Azure Machine Learning](https://learn.microsoft.com/en-us/previous-versions/azure/machine-learning/classic/), [my employer’s](https://microsoft.be/) Machine Learning offer in the Cloud. I used the free version to create this. Using Azure ML you can use the build in algorithms, or use Python or R scripts. We also have Jupyter notebooks available to quickly explore the data.
 
 ## Reading & exploring the data
 
-Pieter made available a [json dataset](https://gtfs.irail.be/nmbs/feedback/occupancy-until-20161029.newlinedelimitedjsonobjects), which contain following fields:
+Pieter made available a json dataset (`occupancy-until-20161029.newlinedelimitedjsonobjects`, no longer online), which contain following fields:
 - querytype
 - querytime
 - user_agent
@@ -149,7 +149,7 @@ We can now quickly compare the accuracies of both models.
 
 ## Bonus: a REST api
 
-Create a [Prediction Web Service](https://azure.microsoft.com/en-us/documentation/articles/machine-learning-walkthrough-5-publish-web-service/), to quickly create a REST interface that takes in a single record and outputs the classified value.
+Create a [Prediction Web Service](https://web.archive.org/web/20160506230230/https://azure.microsoft.com/en-us/documentation/articles/machine-learning-walkthrough-5-publish-web-service/), to quickly create a REST interface that takes in a single record and outputs the classified value.
 
 #### Select the Train Model model, you want to use
 
@@ -166,11 +166,11 @@ Add a *Web service output* to the *Score Model* block.
 
 ## Conclusion
 
-Although the model performance is quite low, I hope I have showed you how easy it is to get started with [Azure ML](https://studio.azureml.net). 
+Although the model performance is quite low, I hope I have showed you how easy it is to get started with [Azure ML](https://learn.microsoft.com/en-us/previous-versions/azure/machine-learning/classic/). 
 We can improve this model in a few ways:
 - By Increasing the amount of data
-    - <http://graph.spitsgids.be/connections/?departureTime=2016-10-29T20%3A20>
-    - <https://api.irail.be/logs>
+    - `http://graph.spitsgids.be/connections/?departureTime=2016-10-29T20%3A20` (no longer online)
+    - [api.irail.be/logs](https://web.archive.org/web/20160330003750/http://api.irail.be/logs/) (archived)
 - As well as the variety of the data
     - weather 
         - <http://opendata.meteo.be/>

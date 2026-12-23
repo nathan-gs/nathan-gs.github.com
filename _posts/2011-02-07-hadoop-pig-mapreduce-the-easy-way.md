@@ -25,4 +25,4 @@ Me, presenting <em>Hadoop Pig: Map/Reduce the easy way</em> at [FOSDEM 2011](htt
 
 
 
-The [Complete Album](https://get.google.com/albumarchive/100580980502703658914/album/AF1QipOLpomWVKWaMv28zP5va2eFJuRODtlaQXwBbw8Q/AF1QipOEmt7K2cU-b0VBxCLx8geeY1_McrC_obY9RIZJ?source=pwa#5571422454973845794), photo by Nicolas Maillot.
+Photo by Nicolas Maillot.

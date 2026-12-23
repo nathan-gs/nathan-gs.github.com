@@ -25,7 +25,7 @@ Some interesting papers and articles on the topic
 - __Schema Matching for APIs__: using multiple Agents to convert the schema of one API to the schema of another API, and then use an LLM to generate a mapping between them. For example, if one API returns a field called “firstName” &  “lastName” and another API returns a field called “fullName”.
 - __Writing ETL and SQL__: by a combination of agents automatically write extract, transform, load (ETL) pipelines, as well as SQL queries. 
 - __Better Writing__: AutoGen can also be used to write blog posts, like the one you're reading now. Different agents can contribute to various sections, ensuring that the content is well-researched, coherent, and engaging.
-- __Gaming__: Autogen [can play chess](https://github.com/microsoft/autogen/blob/main/notebook/agentchat_nested_chats_chess.ipynb), tic-tac-toe, text based adventure and other games.
+- __Gaming__: Autogen [can play chess](https://github.com/microsoft/autogen/blob/0.2/notebook/agentchat_nested_chats_chess.ipynb), tic-tac-toe, text based adventure and other games.
 - __Social Simulation__: Autogen is an excellent basis for _multi-agent debates_.
 - __Planning Trips and Travel__: Incorporating specific agents tasked with local knowledge and language help, to come-up with a better travel plan.
 
@@ -81,7 +81,7 @@ Getting started with Large Language Model Multi-Agent (LLM-MA) systems is easy w
 AutoGen provides a collection of notebooks that demonstrate various features and use cases. These notebooks cover topics like function calling, mitigating prompt hacking, group chat orchestration, code generation, debugging, and more. 
 
 - [Notebooks in the Autogen documentation](https://microsoft.github.io/autogen/docs/notebooks/)
-- [Notebooks in microsoft/autogen](https://github.com/microsoft/autogen/tree/main/notebook)
+- [Notebooks in microsoft/autogen](https://github.com/microsoft/autogen/tree/0.2/notebook)
 
 #### Using Autogen Studio
 

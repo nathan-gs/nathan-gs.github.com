@@ -18,3 +18,17 @@ tags:
 Our talk was mostly focussed on the [Team Data Science Process](https://docs.microsoft.com/en-us/azure/machine-learning/team-data-science-process/overview), enabled by [Azure Machine Learning services](https://azure.microsoft.com/en-us/services/machine-learning-service/) and [Azure Databricks](https://azure.microsoft.com/en-us/services/databricks/) with [mlflow](https://mlflow.org).
 
 {% include slideshare code='7MahNuZH2XX42' aspect_ratio='16:9' %}
+
+### Why is production so hard?
+Training a model in a notebook is the easy part. Getting it in production, and keeping it there, raises a different set of questions: which data and parameters produced this model? Can somebody else reproduce it? How do we deploy a new version, and how do we know it still performs well?
+
+### A process, not a one-off
+The Team Data Science Process describes the lifecycle of a machine learning project: business understanding, data acquisition & understanding, modeling, deployment and customer acceptance. It's iterative, what you learn in one phase often sends you back to an earlier one. It also brings in good habits from software engineering, like a standard project structure and version control.
+
+### Tracking and deploying models
+- **Track every experiment**: with mlflow you log the parameters, metrics and resulting model of each run, so you can compare them and find out later where a model came from.
+- **Register your models**: Azure Machine Learning keeps a registry of versioned models, the link between the data scientist and the application using it.
+- **Package and deploy**: the model and its dependencies end up in a container image, which can be deployed as a web service, on Azure Kubernetes Service for example.
+- **Automate it**: treat a model like any other piece of software, with a build and release pipeline.
+
+Azure Databricks does the heavy lifting on the data and training side, while Azure Machine Learning takes care of the model management and the deployment.

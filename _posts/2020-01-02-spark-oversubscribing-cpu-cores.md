@@ -10,11 +10,11 @@ tags:
  - Big Data
 ---
 
-Apache Spark by default allocates 1 executor per CPU available on the system, so a 16 core VM will have 16 executors available. This is a sane default setting, each Thread will have a full cpu core available. Azure Databricks follows this convention. 
+Apache Spark by default offers 1 task slot per CPU core available on the system, so a 16 core worker VM can run 16 tasks in parallel. This is a sane default setting, each task (a thread inside the executor) will have a full cpu core available. Azure Databricks follows this convention, running a single executor per worker node which uses all of the cores. 
 
 However when your workload is not CPU-bound, but IO or memory bound it could make sense to change this. 
 
-You can easily override the number of cores by setting `SPARK_WORKER_CORES` as env variable. So a `Standard_F16` can run 64 Spark tasks in parallel instead of just 16. 
+You can easily override the number of cores Spark thinks it has by setting `SPARK_WORKER_CORES` as env variable. So a `Standard_F16` can run 64 Spark tasks in parallel instead of just 16. 
 
 Setting this in Databricks is very simple: 
 
