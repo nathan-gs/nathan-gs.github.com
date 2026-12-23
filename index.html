@@ -35,11 +35,38 @@ regenerate: true
       {% if paginator.previous_page %}
         <a class="newer" rel="prev" href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}"><i class="fas fa-arrow-left fa-fw" aria-hidden="true"></i> Newer posts</a>
       {% endif %}
-        <span class="position">Page {{ paginator.page }} of {{ paginator.total_pages }}</span>
+        <details class="position">
+          <summary>Page {{ paginator.page }} of {{ paginator.total_pages }} <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="pages">
+          {% for p in (1..paginator.total_pages) %}
+            {% if p == 1 %}
+              {% assign page_url = "/" | relative_url %}
+            {% else %}
+              {% assign page_url = site.paginate_path | prepend: site.baseurl | replace: '//', '/' | replace: ':num', p %}
+            {% endif %}
+            <a href="{{ page_url }}"{% if p == paginator.page %} aria-current="page"{% endif %}>{{ p }}</a>
+          {% endfor %}
+          </div>
+        </details>
       {% if paginator.next_page %}
         <a class="older" rel="next" href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older posts <i class="fas fa-arrow-right fa-fw" aria-hidden="true"></i></a>
       {% endif %}
     </nav>
+    <script>
+      // Close the page list on Escape or a click elsewhere
+      (function () {
+        var list = document.querySelector('.pagination .position');
+        document.addEventListener('click', function (e) {
+          if (!list.contains(e.target)) { list.open = false; }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && list.open) {
+            list.open = false;
+            list.querySelector('summary').focus();
+          }
+        });
+      })();
+    </script>
     {% endif %}
 </div>
 
