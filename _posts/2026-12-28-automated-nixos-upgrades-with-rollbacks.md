@@ -25,7 +25,8 @@ NixOS gives you atomic builds and instant generation rollbacks out of the box. T
 - [1. Safely refreshing the Cloudflare IP trust list](#1-safely-refreshing-the-cloudflare-ip-trust-list)
 - [2. Build gating, fail markers, and `restartIfChanged = false`](#2-build-gating-fail-markers-and-restartifchanged--false)
 - [3. Runtime health checks and automatic rollback](#3-runtime-health-checks-and-automatic-rollback)
-- [4. Pushing to the follower](#4-pushing-to-the-follower)
+- [4. What rollback cannot undo: state and non-restartable systems](#4-what-rollback-cannot-undo-state-and-non-restartable-systems)
+- [5. Pushing to the follower](#5-pushing-to-the-follower)
 - [Hard-earned NixOS gotchas](#hard-earned-nixos-gotchas)
 - [Trade-offs and wrapping up](#trade-offs-and-wrapping-up)
 
@@ -158,7 +159,20 @@ If anything is still unhealthy when the deadline hits, the script dumps the last
 
 There is also a standalone `nixos-deployment-health-check.service` unit reusing the exact same script, so you can run the check ad-hoc after manual changes.
 
-## 4. Pushing to the follower
+## 4. What rollback cannot undo: state and non-restartable systems
+
+A sharp reader asked after [part 1](/2026/12/24/security-is-a-speed-game/): *teams that can push fixes fast still stall when they have no tested rollback plan — how do you handle rollback for systems that cannot be restarted safely?*
+
+It is the right question, because NixOS's atomic rollback solves the **code and config** layer, not the whole problem:
+
+- **Code rollback is not state rollback.** `nixos-rebuild --rollback switch` cleanly puts the previous binaries, libraries, and `/etc` files back. It does *not* undo a database schema migration that ran while the new version was up. If a Home Assistant or Matomo upgrade alters MariaDB tables, rolling back the binary alone can leave the older release staring at a schema it cannot read. For stateful systems, rollback requires an independent data path — pre-upgrade backups, filesystem snapshots (here, scheduled `btrfs` snapshots on data volumes), and for production apps, expand-then-contract schema changes so the old code stays compatible until the rollback window closes.
+- **Avoid blind restarts when the restart itself is the risk.** In NixOS, `restartIfChanged = false` keeps units that must not bounce mid-flight running during a switch (the upgrade unit itself is one example), and graceful reloads (`reloadIfChanged = true`, as with nginx) avoid dropping live connections. Outside a single homelab host, the same principle applies at the fleet level: drain traffic, run blue/green or canary nodes, and switch *where new work goes* rather than restarting a box carrying active sessions.
+- **Keep the rollback path alive and tested.** A rollback plan only counts if the previous target still exists and has been exercised. Garbage collection has to keep enough history to step back (on the small-flash NAS, `nix.gc.options` keeps 4 days of generations; larger hosts keep more), and the standalone `nixos-deployment-health-check.service` lets you verify the same probes manually after a switch or rollback instead of assuming recovery worked.
+- **Know when *not* to auto-restart.** If a host, database, or OT/physical controller genuinely cannot be bounced unattended, don't force a nightly restart on it. That is the whole reason [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/) shrinks the attack surface first: putting non-restartable systems behind WireGuard/VPN (and off the public internet) turns an emergency patch into a scheduled maintenance window with a verified snapshot, a human watching, and a known way back.
+
+In short: automate restarts and rollbacks aggressively on stateless and easily restartable layers, decouple data and schema changes from binary switches, and use network isolation to buy safe maintenance windows for everything that cannot bounce on its own.
+
+## 5. Pushing to the follower
 
 Once both the switch and health check pass on the leader, it commits `trackedFiles` (including the tail of the `switch` output in the commit message) and pushes the updated repo over WireGuard to the follower using the existing backup SSH key:
 
