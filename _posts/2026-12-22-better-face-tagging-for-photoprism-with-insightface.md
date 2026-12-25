@@ -145,6 +145,17 @@ Instead of trusting leave-one-out validation on clean seed markers (which easily
 
 Simply expanding the reference bank from 1,300 to 2,290 diverse embeddings — with **zero threshold changes** — nearly doubled true positives (`14 → 24`) and *improved* precision.
 
+```mermaid
+xychart-beta
+    title "30-Photo Candid Benchmark: Precision vs. Recall (%)"
+    x-axis ["r50 (1,300)", "r50 (2,290)", "r50 + yr nudge", "glintr100 + yr"]
+    y-axis "Score (%)" 0 --> 100
+    bar [29.8, 51.1, 53.2, 63.8]
+    line [93.3, 96.0, 96.2, 96.8]
+```
+
+*(Bars show **Recall**, line shows **Precision** — both improved together at every step.)*
+
 ### Why young kids miss more often than adults
 
 Looking at the reference similarity matrix explained why one young child accounted for the majority of misses:
@@ -157,6 +168,17 @@ Looking at the reference similarity matrix explained why one young child account
 | Adult B | 0% | 0% |
 
 Pretrained ArcFace models are trained primarily on adults. Young kids have rapidly changing features, lower baseline cosine similarities (`0.25–0.45` vs. `0.60+` for adults), and strong resemblance to siblings — so the margin check intentionally holds back borderline detections rather than swapping siblings.
+
+```mermaid
+xychart-beta
+    title "Reference Ambiguity: Young Kids vs. Adults (%)"
+    x-axis ["Child A (younger)", "Child B (older)", "Adult A", "Adult B"]
+    y-axis "Refs (%)" 0 --> 25
+    bar [12, 7, 4, 0]
+    line [23, 9, 4, 0]
+```
+
+*(Bars show **#1 match is another person**, line shows **runner-up margin < 0.05**.)*
 
 ## 5. The human-in-the-loop workflow
 
@@ -222,6 +244,14 @@ Running across the entire 63k-photo library — and reviewing real false positiv
 - **Fix bad dates in PhotoPrism, not in the tagger.** Auditing `Year` against folder names across 63,413 images uncovered **1,825 mismatches** (mostly missing-EXIF fallbacks and camera-clock resets). Fixing them directly in PhotoPrism via API — including moving the remaining ambiguous batch into a temporary review album — keeps both the timeline and `min_birth_year` (`YYYY-MM` precision) honest without path-based workarounds.
 - **Newborns are an ArcFace blind spot.** Pretrained models struggle to link newborn faces to older toddler/kid refs, so baby photos rarely cluster on their own. Enrolling a handful of crisp single-face newborn anchors with their real capture year bridges that gap.
 - **Hide single-event clusters instead of ignoring every wedding guest.** Requiring at least **2 distinct folders or capture days** (`min_events=2`) before showing an `unknown-NN` cluster is completely non-destructive (faces stay in `state.db` and automatically promote if someone recurs at a second event), and it immediately cut the review queue by **58%** (**115 → 48** clusters — and down to **32** after one pass with the review sheet).
+
+```mermaid
+xychart-beta
+    title "Unknown Cluster Review Queue"
+    x-axis ["All active (>=5 photos)", "Multi-event (min_events=2)", "After contact-sheet pass"]
+    y-axis "Clusters" 0 --> 130
+    bar [115, 48, 32]
+```
 - **Group-driven priorities & negative priority hiding.** PhotoPrism hides labels with `Priority < 0` from the default Labels grid while keeping them searchable via `label:<slug>`. Storing 13 named groups in `people.json`, requiring a `<group>` when renaming any `unknown-NN` cluster, and syncing positive tiers (`core_family` at `100` down to `work` at `-1`, distant groups at `-1`..`-4`, `unknown-*` at `-5`, `has-face` at `-10`) turned a cluttered 200-label page into a clean family view.
 - **Review tooling pays off fast.** Adding a small CLI to generate a **cropped-face contact sheet (PNG + HTML)** — showing 4 actual face crops per cluster, date range, top folder, and closest ref match — removes the guesswork from group photos where multiple `unknown-NN` clusters share the exact same image. Supporting both **rename and merge** of already-enrolled people (including zero-ref PhotoPrism-only labels) and filling completely empty titles (`212` updated) rounded out the cleanup workflow.
 
