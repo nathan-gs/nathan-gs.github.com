@@ -1,0 +1,171 @@
+// Documentation pages (_layouts/ha_map_card_docs.html): a menu of all pages
+// next to the page itself. On small screens the menu folds into a bar above it.
+
+.docs {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: $spacing-unit * 1.5;
+    align-items: start;
+}
+
+.docs-nav {
+    position: sticky;
+    top: $spacing-unit / 2;
+    max-height: calc(100vh - #{$spacing-unit});
+    overflow-y: auto;
+    font-family: $heading-font;
+    font-size: $small-font-size;
+
+    ul {
+        margin: 0 0 $spacing-unit / 2;
+        list-style: none;
+    }
+
+    li a {
+        display: block;
+        padding: 3px 12px;
+        border-left: 2px solid $border;
+
+        &, &:visited {
+            color: $grey-color-dark;
+        }
+
+        &:hover {
+            color: var(--section-ink);
+            text-decoration: none;
+        }
+
+        // The page you are on
+        &[aria-current] {
+            border-left-color: var(--section);
+            color: $heading;
+            font-weight: 700;
+        }
+    }
+}
+
+.docs-nav-heading {
+    margin: 0 0 6px;
+    color: $grey-color;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+// Only used on small screens
+.docs-nav-trigger, .docs-nav-label {
+    display: none;
+}
+
+.docs-article {
+    min-width: 0;
+
+    // The page title comes from the Markdown, not from the layout
+    .post-content > h1 {
+        margin-bottom: $spacing-unit / 2;
+        font-size: 42px;
+        letter-spacing: -1px;
+        line-height: 1.15;
+
+        @include media-query($on-laptop) {
+            font-size: 36px;
+        }
+    }
+}
+
+.docs-footer {
+    margin-top: $spacing-unit * 1.5;
+    padding-top: $spacing-unit / 2;
+    border-top: 1px solid $border;
+}
+
+.docs-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $spacing-unit;
+    margin-bottom: $spacing-unit / 2;
+    font-family: $heading-font;
+    font-weight: 500;
+
+    a, a:visited {
+        color: $heading;
+    }
+
+    a:hover {
+        color: var(--section-ink);
+        text-decoration: none;
+    }
+
+    .previous {
+        grid-column: 1;
+    }
+
+    .next {
+        grid-column: 2;
+        justify-self: end;
+        text-align: right;
+    }
+}
+
+@include media-query($on-palm) {
+    .docs {
+        display: block;
+    }
+
+    .docs-nav {
+        position: static;
+        max-height: none;
+        margin-bottom: $spacing-unit;
+        border: 1px solid $border;
+        border-radius: 4px;
+        background-color: $tint;
+    }
+
+    .docs-nav-label {
+        display: block;
+        padding: 8px 12px;
+        color: $heading;
+        font-weight: 500;
+        cursor: pointer;
+
+        i {
+            margin-right: 6px;
+            color: $grey-color;
+        }
+    }
+
+    .docs-nav-list {
+        display: none;
+        padding: 6px 12px 0;
+    }
+
+    .docs-nav-trigger:checked ~ .docs-nav-list {
+        display: block;
+    }
+}
+
+// The list of projects at /docs/ (docs/index.html): the pages of a project,
+// grouped like its menu.
+.docs-project-sections {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $spacing-unit;
+    margin-bottom: $spacing-unit / 2;
+    font-family: $heading-font;
+
+    ul {
+        margin: 0;
+        list-style: none;
+    }
+
+    li a {
+        display: block;
+        padding: 2px 0;
+    }
+
+    @include media-query($on-palm) {
+        grid-template-columns: 1fr;
+        gap: $spacing-unit / 2;
+    }
+}

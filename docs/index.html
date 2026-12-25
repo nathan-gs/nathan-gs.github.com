@@ -1,0 +1,44 @@
+---
+layout: base
+header_color: teal
+title: Documentation
+description: Documentation for the open source projects of Nathan Bijnens, starting with the Home Assistant Map Card.
+permalink: /docs/
+---
+{%- assign docs = site.ha_map_card_docs | sort: 'nav_order' -%}
+{%- assign sections = docs | group_by: 'section' -%}
+<article class="post">
+  <header class="post-header">
+    <h1 class="post-title">{{ page.title | escape }}</h1>
+  </header>
+
+  <div class="post-content">
+    <p>Documentation for the open source projects I maintain.</p>
+
+    <section class="docs-project">
+      <h2><a href="{{ "/docs/ha-map-card/" | relative_url }}">Home Assistant Map Card</a></h2>
+      <p>
+        <code>custom:map-card</code> is a map card for Home Assistant dashboards. It covers what the built-in map card does and adds vector base maps, WMS and tile layers, history trails, GeoJSON and plugins.
+      </p>
+
+      <div class="docs-project-sections">
+        {%- for section in sections %}
+        <div>
+          <p class="docs-nav-heading">{{ section.name | escape }}</p>
+          <ul>
+            {%- for doc in section.items %}
+            <li><a href="{{ doc.url | relative_url }}">{{ doc.title | escape }}</a></li>
+            {%- endfor %}
+          </ul>
+        </div>
+        {%- endfor %}
+      </div>
+
+      <p class="post-meta">
+        <a href="{{ "/ha-map-card/" | relative_url }}">Showcase gallery</a>
+        &middot;
+        <span class="github_link"><i class="fab fa-github fa-fw"> </i> <a href="https://github.com/nathan-gs/ha-map-card">nathan-gs/ha-map-card</a></span>
+      </p>
+    </section>
+  </div>
+</article>
