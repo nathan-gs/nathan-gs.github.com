@@ -34,7 +34,19 @@ permalink: /docs/
         {%- endfor %}
       </div>
 
+      <p class="docs-nav-heading">Blog posts</p>
+      <ul class="docs-project-posts">
+        {%- for post in site.tags["Map Card"] %}
+        <li>
+          <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+          <span class="post-meta">{{ post.date | date: site.minima.date_format }}</span>
+        </li>
+        {%- endfor %}
+      </ul>
+
       <p class="post-meta">
+        <a href="{% include tag_url tag="Map Card" %}">#Map Card</a>
+        &middot;
         <a href="{{ "/ha-map-card/" | relative_url }}">Showcase gallery</a>
         &middot;
         <span class="github_link"><i class="fab fa-github fa-fw"> </i> <a href="https://github.com/nathan-gs/ha-map-card">nathan-gs/ha-map-card</a></span>

@@ -169,3 +169,13 @@
         gap: $spacing-unit / 2;
     }
 }
+
+.docs-project-posts {
+    margin: 0 0 ($spacing-unit / 2);
+    list-style: none;
+    font-family: $heading-font;
+
+    li {
+        padding: 2px 0;
+    }
+}

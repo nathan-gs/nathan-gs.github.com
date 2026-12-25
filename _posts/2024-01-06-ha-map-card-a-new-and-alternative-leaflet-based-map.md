@@ -7,6 +7,7 @@ tags:
  - Geography
  - Home Automation
  - OSS
+ - Map Card
 image: /assets/post/2024/01/06/ha-map-card-a-new-and-alternative-leaflet-based-map/ha-map-card-pm25.png
 excerpt: >
     <img src="/assets/post/2024/01/06/ha-map-card-a-new-and-alternative-leaflet-based-map/ha-map-card-pm25.png" alt="custom:map-card with a WMS layer" height="166" width="252" style="float: left; padding: 30px;" />
