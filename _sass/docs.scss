@@ -144,3 +144,28 @@
         display: block;
     }
 }
+
+// The list of projects at /docs/ (docs/index.html): the pages of a project,
+// grouped like its menu.
+.docs-project-sections {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $spacing-unit;
+    margin-bottom: $spacing-unit / 2;
+    font-family: $heading-font;
+
+    ul {
+        margin: 0;
+        list-style: none;
+    }
+
+    li a {
+        display: block;
+        padding: 2px 0;
+    }
+
+    @include media-query($on-palm) {
+        grid-template-columns: 1fr;
+        gap: $spacing-unit / 2;
+    }
+}
