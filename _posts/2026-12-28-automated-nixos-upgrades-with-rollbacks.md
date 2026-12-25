@@ -11,7 +11,7 @@ excerpt: |
   Running nixos-rebuild switch on a cron job is easy until it kills itself mid-switch, breaks a remote host, or spams your inbox every night with the same failure. Here is the leader/follower NixOS flake auto-upgrade pipeline I run: nightly updates, validated trust-list refreshes, cross-host build gating, real runtime health checks, and automatic rollbacks.
 ---
 
-*This is part 3 of a 3-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why defence has become a speed game shaped by AI and faster exploitation. In [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/), we moved services behind WireGuard, hid internal hostnames with DNS-01 TLS, and wired up Fail2ban. This final part covers the third loop: patching fast without breaking your morning.*
+*This is part 3 of a 4-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why defence has become a speed game shaped by AI and faster exploitation. In [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/), we moved services behind WireGuard, hid internal hostnames with DNS-01 TLS, and wired up Fail2ban. This post covers the third loop: patching fast without breaking your morning. Next up: adding push-approval 2FA via Home Assistant on top of HTTP Basic Auth for the one app that stays public.*
 
 When exploit windows shrink to days — or negative days — manual monthly patching stops working. At the same time, nobody wants to run a naive `nixos-rebuild switch --upgrade` on cron and wake up to a dead home server or a silent partial failure.
 
@@ -203,10 +203,11 @@ Nightly flake upgrades aren't magic:
 - They track whatever has landed in `nixpkgs` (and `nixpkgs-unstable` for fast-moving packages pulled via overlay). If a zero-day hits a critical public package *before* nixpkgs catches up, you still need to backport or overlay a pin manually — which is why [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/) keeps almost everything off the internet in the first place.
 - Your `git log` becomes dominated by nightly auto-commits, so you learn to skim past them when reading history.
 
-Zooming back out across all three posts:
+Zooming back out across the series:
 
 1. **[Context (Part 1)](/2026/12/24/security-is-a-speed-game/):** AI and faster weaponisation collapsed the window between disclosure and exploitation.
 2. **[Attack surface & detection (Part 2)](/2026/12/26/shrinking-the-attack-surface-on-nixos/):** Move everything you can behind WireGuard with wildcard DNS-01 TLS, and cut off public scanner noise fast with real-IP Fail2ban.
 3. **Fast, reversible patching (Part 3):** Automate upgrades end-to-end with cross-host build gating, real runtime health checks, and automatic rollbacks.
+4. **Defense-in-depth for the exception (Part 4, next):** Layer Home Assistant push-approval 2FA on top of HTTP Basic Auth for the single app that still has to stay public.
 
 None of this makes a system invincible — and it won't stop a convincing social engineering lure — but it gets you out of the huge crowd of slow-moving, over-exposed targets that automated attacks feast on. On a small homelab or a lean team, that is most of the game.
