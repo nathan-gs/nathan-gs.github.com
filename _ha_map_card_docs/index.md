@@ -38,6 +38,8 @@ nav_order: 1
 |------|----------------|
 | [Installation](/docs/ha-map-card/installation/) | HACS and manual install |
 | [Quick start](/docs/ha-map-card/quick-start/) | A first card and a fuller example |
+| [Examples](/docs/ha-map-card/examples/) | Practical YAML examples for common setups |
+| [Full config](/docs/ha-map-card/full-config/) | Every configuration directive, table and YAML template on one page |
 | [Card options](/docs/ha-map-card/card-options/) | Every card-level option |
 | [Entities](/docs/ha-map-card/entities/) | Every per-entity option |
 | [Dynamic entities](/docs/ha-map-card/dynamic-entities/) | Wildcards, filters, geo location sources, conditions |
