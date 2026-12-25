@@ -4,6 +4,7 @@ description: Reference for every card-level option of custom:map-card, grouped b
 section: Configuration
 nav_order: 4
 ---
+{% raw %}
 # Card options
 
 Every option that goes at the top level of the card, grouped by what it controls. Options for a single entity are on the [Entities](/docs/ha-map-card/entities/) page.
@@ -86,3 +87,4 @@ When neither `x`/`y` nor `focus_entity` is set, the map fits all entities, leavi
 | `scale_ruler` | false | Show a distance scale bar on the map matching Home Assistant's unit system (`km` / `mi`). Can also be an object `{ metric, imperial, max_width, position }`. |
 | `plugins` | [] | An array of plugin definitions, see [Plugins](/docs/ha-map-card/plugins/). |
 | `debug` | false | Enable debug messages in the browser console. |
+{% endraw %}

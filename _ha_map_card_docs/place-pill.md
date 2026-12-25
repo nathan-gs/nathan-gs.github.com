@@ -4,6 +4,7 @@ description: The pill marker of custom:map-card shows a person together with the
 section: Configuration
 nav_order: 8
 ---
+{% raw %}
 # Place pill
 
 Set `display: pill` on an entity to use it.
@@ -91,3 +92,4 @@ entities:
 With `device_tracker.mom_location` in the *Extended Family* zone this renders a
 pill of `mdi:account-group` + `ML`, tooltip "Mom is at Extended Family"; when she
 leaves it becomes a plain `ML` marker.
+{% endraw %}

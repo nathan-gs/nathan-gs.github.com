@@ -119,9 +119,9 @@ defaults:
       permalink: "/docs/ha-map-card/:name/"
       layout: ha_map_card_docs
       header_color: teal
-      # The pages show Home Assistant templates such as {{ states('...') }},
-      # which are not Liquid.
-      render_with_liquid: false
+      # The whole page sits in a raw block (see ha-map-card-docs in devenv.nix),
+      # so there is no first paragraph to cut an excerpt from.
+      excerpt_separator: ""
   - scope:
       type: posts
     values:

@@ -4,6 +4,7 @@ description: Extend custom:map-card with plugins. How to load one, which plugins
 section: More
 nav_order: 15
 ---
+{% raw %}
 # Plugins
 
 Plugins add their own layers and behaviour to the map.
@@ -56,3 +57,4 @@ You can find more plugins using the [ha-map-card-plugin](https://github.com/topi
 * For an example HACS plugin installation: see [`buienradar`](https://github.com/Kevinjil/ha-map-card-buienradar).
 
 Tag your GitHub repo with [ha-map-card-plugin](https://github.com/topics/ha-map-card-plugin) for discoverability.
+{% endraw %}

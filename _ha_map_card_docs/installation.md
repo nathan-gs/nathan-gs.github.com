@@ -4,6 +4,7 @@ description: Install custom:map-card in Home Assistant through HACS or by hand.
 section: Getting started
 nav_order: 2
 ---
+{% raw %}
 # Installation
 
 ## HACS
@@ -21,3 +22,4 @@ Open the link above, or search for `map-card` in HACS, and install it.
 ## Next
 
 Continue with the [Quick start](/docs/ha-map-card/quick-start/).
+{% endraw %}

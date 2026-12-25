@@ -4,6 +4,7 @@ description: Choose the base map of custom:map-card, from Home Assistant's vecto
 section: Configuration
 nav_order: 10
 ---
+{% raw %}
 # Base map
 
 The base map is the bottom layer of the card. It is either a vector map drawn with MapLibre GL, the default, or a raster tile layer. Overlays on top of it are covered in [Layers](/docs/ha-map-card/layers/).
@@ -143,3 +144,4 @@ entities:
     fixed_x: 320
     fixed_y: 180
 ```
+{% endraw %}

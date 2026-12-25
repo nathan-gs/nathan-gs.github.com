@@ -4,6 +4,7 @@ description: Add a first custom:map-card to a Home Assistant dashboard, then bui
 section: Getting started
 nav_order: 3
 ---
+{% raw %}
 # Quick start
 
 Add a card to your dashboard and pick **Map Card**, or choose `Manual` and paste one of the examples below.
@@ -85,3 +86,4 @@ See [Layers](/docs/ha-map-card/layers/) for WMS, tile and vector overlays.
 - The [showcase gallery](https://nathan.gs/ha-map-card/) has examples contributed by users.
 - [Map Card, a new leaflet based map with WMS and other advanced features](https://nathan.gs/2024/01/06/ha-map-card-a-new-and-alternative-leaflet-based-map/) walks through measuring PM2.5 air quality around a home.
 - [Map Card, displaying Weather and Other Tile Layers](https://nathan.gs/2024/02/25/ha-map-card-displaying-weather-and-other-tilelayers/)
+{% endraw %}

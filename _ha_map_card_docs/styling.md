@@ -4,6 +4,7 @@ description: Style custom:map-card with CSS ::part() hooks for the card, map, bu
 section: Configuration
 nav_order: 14
 ---
+{% raw %}
 # Styling
 
 ## CSS parts
@@ -24,3 +25,4 @@ map-card::part(marker-person-alice) {
 ## RTL layout
 
 Right-to-left (RTL) Home Assistant languages (such as Arabic and Hebrew) are detected automatically: zoom controls and map action buttons move to the top-right edge, the layer control moves to the top-left edge, and entity badges mirror to the top-left corner.
+{% endraw %}

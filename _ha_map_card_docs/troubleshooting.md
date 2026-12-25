@@ -4,6 +4,7 @@ description: Fixes for common custom:map-card problems, such as doubled history 
 section: More
 nav_order: 16
 ---
+{% raw %}
 # Troubleshooting
 
 ## A person shows extra or doubled history paths
@@ -53,3 +54,4 @@ Set `debug: true` on the card and look at the browser console; the card logs wha
 
 - Ask in the [community thread](https://community.home-assistant.io/t/map-card-a-slightly-improved-map-card/693088).
 - Report a bug in the [issue tracker](https://github.com/nathan-gs/ha-map-card/issues).
+{% endraw %}

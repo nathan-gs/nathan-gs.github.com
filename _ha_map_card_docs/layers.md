@@ -4,6 +4,7 @@ description: Add WMS, raster tile and vector overlays to custom:map-card, toggle
 section: Configuration
 nav_order: 11
 ---
+{% raw %}
 # Layers
 
 Overlays are drawn on top of the [base map](/docs/ha-map-card/base-map/). There are three kinds: `wms`, `tile_layers` and `vector_layers`. Each takes a list.
@@ -121,3 +122,4 @@ For more control, make `history` an object:
     suffix: months ago
     force_midnight: true
 ```
+{% endraw %}

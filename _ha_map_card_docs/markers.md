@@ -4,6 +4,7 @@ description: Add accuracy circles and badges to custom:map-card markers, and clu
 section: Configuration
 nav_order: 7
 ---
+{% raw %}
 # Markers
 
 What a marker shows is set with the entity's [`display` option](/docs/ha-map-card/entities/#display). This page covers what can be added around a marker, and what happens when markers overlap. The `pill` marker has [its own page](/docs/ha-map-card/place-pill/).
@@ -96,3 +97,4 @@ entities:
   - device_tracker.wallet
   - device_tracker.bike
 ```
+{% endraw %}

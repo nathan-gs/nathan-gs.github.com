@@ -115,11 +115,16 @@ in
       # The pages link to each other as relative .md files, which is what works
       # on GitHub. Here every page is a folder, so point the links at the
       # published URLs instead.
+      #
+      # They also show Home Assistant templates such as {{ states('...') }},
+      # which are not Liquid: keep everything after the front matter raw.
       sed -E \
         -e 's|\]\(index\.md(#[^)]*)?\)|](/docs/ha-map-card/\1)|g' \
         -e 's|\]\(([a-z0-9-]+)\.md(#[^)]*)?\)|](/docs/ha-map-card/\1/\2)|g' \
         -e 's|\]\(images/|](/docs/ha-map-card/images/|g' \
-        "$i" > _ha_map_card_docs/$(basename "$i")
+        "$i" \
+        | awk '{ print } /^---$/ && ++delimiters == 2 { print "{% raw %}" } END { print "{% endraw %}" }' \
+        > _ha_map_card_docs/$(basename "$i")
     done
 
     # The overview is the landing page of the section.

@@ -4,6 +4,7 @@ description: Match entities with wildcards and filters, show geo_location source
 section: Configuration
 nav_order: 6
 ---
+{% raw %}
 # Dynamic entities
 
 Entities don't have to be listed one by one. The card can match them by pattern, pick up `geo_location` entities as they come and go, and show or hide markers based on conditions. None of this rebuilds the map.
@@ -87,3 +88,4 @@ entities:
         attribute: speed
         above: 5
 ```
+{% endraw %}

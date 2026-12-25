@@ -5,6 +5,7 @@ description: Documentation for custom:map-card, a map card for Home Assistant wi
 section: Getting started
 nav_order: 1
 ---
+{% raw %}
 # Home Assistant Map Card
 
 `custom:map-card` is a map card for Home Assistant dashboards. It covers what the built-in map card does and adds the things that card leaves out, such as WMS layers, styled history trails, GeoJSON and plugins.
@@ -57,3 +58,4 @@ nav_order: 1
 - [Showcase gallery](https://nathan.gs/ha-map-card/): examples contributed by users
 - [Community thread](https://community.home-assistant.io/t/map-card-a-slightly-improved-map-card/693088): general discussion
 - [Source and issues on GitHub](https://github.com/nathan-gs/ha-map-card)
+{% endraw %}
