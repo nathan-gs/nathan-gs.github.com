@@ -4,6 +4,7 @@ title: "Replacing PhotoPrism's built-in face tagging with an InsightFace pipelin
 categories:
 tags:
  - AI
+ - Machine Learning
  - Architecture
 excerpt: |
   PhotoPrism's built-in face recognition and auto-labeling struggled on a 63,000-photo library and slowed indexing down dramatically. Here is how I disabled both, built a lightweight InsightFace pipeline using only PhotoPrism's REST API and cached thumbnails, and iterated on precision, recall, and human-in-the-loop review.
