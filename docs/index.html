@@ -1,10 +1,8 @@
 ---
 layout: base
 header_color: teal
-title: Documentation
-# Label in the top menu
-nav_title: Projects
-description: Documentation for the open source projects of Nathan Bijnens, starting with the Home Assistant Map Card.
+title: Projects
+description: Open source projects of Nathan Bijnens and their documentation, starting with the Home Assistant Map Card.
 permalink: /docs/
 ---
 {%- assign docs = site.ha_map_card_docs | sort: 'nav_order' -%}
@@ -15,7 +13,7 @@ permalink: /docs/
   </header>
 
   <div class="post-content">
-    <p>Documentation for the open source projects I maintain.</p>
+    <p>The open source projects I maintain, and their documentation.</p>
 
     <section class="docs-project">
       <h2><a href="{{ "/docs/ha-map-card/" | relative_url }}">Home Assistant Map Card</a></h2>
