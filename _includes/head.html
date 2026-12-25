@@ -2,7 +2,16 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {%- comment -%}
+      A documentation page is called "Entities" or "History" in its menu, which
+      says nothing in a search result or a browser tab: name the card as well.
+    {%- endcomment -%}
+    {% if page.collection == 'ha_map_card_docs' %}
+    <title>{% unless page.url == '/docs/ha-map-card/' %}{{ page.title | escape }} | {% endunless %}Home Assistant Map Card documentation</title>
+    {% seo title=false %}
+    {% else %}
     {% seo %}
+    {% endif %}
     <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
     <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ "/feed.xml" | relative_url }}">    
     <link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />

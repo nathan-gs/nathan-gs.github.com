@@ -1,0 +1,67 @@
+---
+layout: base
+---
+{%- comment -%}
+  A page of the ha-map-card documentation. The pages come from the docs/ folder
+  of https://github.com/nathan-gs/ha-map-card (run `ha-map-card-docs`), and
+  their front matter gives the menu its order (nav_order) and groups (section).
+{%- endcomment -%}
+{%- assign docs = site.ha_map_card_docs | sort: 'nav_order' -%}
+{%- assign sections = docs | group_by: 'section' -%}
+{%- assign item_name = page.path | split: '/' | last | replace: '.md', '' -%}
+{%- for doc in docs -%}
+  {%- if doc.url == page.url -%}
+    {%- assign position = forloop.index0 -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign previous_position = position | minus: 1 -%}
+{%- assign next_position = position | plus: 1 -%}
+{%- if position > 0 -%}
+  {%- assign previous_doc = docs[previous_position] -%}
+{%- endif -%}
+{%- assign next_doc = docs[next_position] -%}
+
+<div class="docs">
+  <nav class="docs-nav" aria-label="Map Card documentation">
+    <input type="checkbox" id="docs-nav-trigger" class="docs-nav-trigger" />
+    <label for="docs-nav-trigger" class="docs-nav-label">
+      <i class="fa-solid fa-bars"></i> Map Card documentation
+    </label>
+
+    <div class="docs-nav-list">
+      {%- for section in sections %}
+      <p class="docs-nav-heading">{{ section.name | escape }}</p>
+      <ul>
+        {%- for doc in section.items %}
+        <li><a href="{{ doc.url | relative_url }}"{% if doc.url == page.url %} aria-current="page"{% endif %}>{{ doc.title | escape }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endfor %}
+      <p class="docs-nav-heading">Elsewhere</p>
+      <ul>
+        <li><a href="{{ "/ha-map-card/" | relative_url }}">Showcase gallery</a></li>
+        <li><a href="https://github.com/nathan-gs/ha-map-card">GitHub</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <article class="post docs-article">
+    <div class="post-content">
+      {{ content }}
+    </div>
+
+    <footer class="docs-footer">
+      <nav class="docs-pager" aria-label="Previous and next page">
+        {%- if previous_doc %}
+        <a class="previous" href="{{ previous_doc.url | relative_url }}">&larr; {{ previous_doc.title | escape }}</a>
+        {%- endif %}
+        {%- if next_doc %}
+        <a class="next" href="{{ next_doc.url | relative_url }}">{{ next_doc.title | escape }} &rarr;</a>
+        {%- endif %}
+      </nav>
+      <p class="post-meta">
+        <span class="github_link"><i class="fab fa-github fa-fw"> </i> <a href="https://github.com/nathan-gs/ha-map-card/blob/main/docs/{{ item_name }}.md">Edit this page on GitHub</a></span>
+      </p>
+    </footer>
+  </article>
+</div>
