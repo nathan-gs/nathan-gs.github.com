@@ -7,6 +7,7 @@ tags:
  - Geography
  - Home Automation
  - OSS
+ - Map Card
 image: /assets/post/2024/02/25/ha-map-card-displaying-weather-and-other-tilelayers/ha-map-card-weather-carto.png
 excerpt: >
     <img src="/assets/post/2024/02/25/ha-map-card-displaying-weather-and-other-tilelayers/ha-map-card-with-weather-carto.png" alt="custom:map-card with a CARTO and Weather layer" height="148" width="157" style="float: left; padding: 30px;" />
