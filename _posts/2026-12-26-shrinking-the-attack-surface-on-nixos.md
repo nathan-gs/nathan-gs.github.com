@@ -12,7 +12,7 @@ excerpt: |
   The cheapest vulnerability to handle is one nobody on the internet can reach. Here is how I moved almost every self-hosted service behind WireGuard on NixOS, stopped leaking internal hostnames into Certificate Transparency logs with a DNS-01 Let's Encrypt wildcard certificate, and glued it together with Fail2ban for the few endpoints that stay public.
 ---
 
-*This is part 2 of a 3-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why AI-assisted discovery and faster exploitation turned defence into a speed game. Here we cut down what can be hit in the first place, and block what still gets scanned. Next up: automated, health-checked NixOS upgrades.*
+*This is part 2 of a 4-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why AI-assisted discovery and faster exploitation turned defence into a speed game. Here we cut down what can be hit in the first place, and block what still gets scanned. Next up: automated, health-checked NixOS upgrades.*
 
 If you only have to remember one statistic from the 2026 vulnerability reports, remember the ratio: active in-the-wild exploitation still hits a tiny fraction of disclosed CVEs, and automated mass-exploitation overwhelmingly scans **whatever answers on the public internet**.
 
