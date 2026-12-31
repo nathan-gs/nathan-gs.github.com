@@ -18,7 +18,7 @@ Every configuration directive of `custom:map-card` on a single page, as in the o
 | `history_start` | | Date: `2022-03-01T12:00:00Z` <br/>Time code: `5 hours ago` <br/>Entity: `input_number.example_number` <br/>See [History](/docs/ha-map-card/history/). |
 | `history_end` | `now` | Date: `2022-03-01T12:00:00Z` <br/>Time code: `5 hours ago` <br/>Entity: `input_number.example_number` <br/>See [History](/docs/ha-map-card/history/). |
 | `history_color_gradient` | | Default time-based color gradient for history paths (inherited by entities unless overridden). See [Color gradient](/docs/ha-map-card/history/#color-gradient). |
-| `focus_entity` | | Entity to centre the map on. Map fits all markers if this and `x`/`y` are not set. |
+| `focus_entity` | | Entity to centre the map on. Goes before `x`/`y`, which are used while it has no location. Map fits all markers if neither gives a location. |
 | `title` | | If empty, don't show a title. |
 | `zoom` | 12 | The zoom level when `x`/`y` or `focus_entity` is set. When fitting entities instead, `zoom` is the closest it will zoom in. |
 | `card_size` | 5 | The Home Assistant card size, or `auto` for a responsive `1:1` square card. In Sections views, the card exposes `getGridOptions()` (full-width, 4 rows default, min 6×2) and fills its grid cell height automatically. |
@@ -86,7 +86,7 @@ Every configuration directive of `custom:map-card` on a single page, as in the o
 | `history_line_width` | 3 | Width of the path in pixels, or in meters on the map (e.g. `0.14 m`). |
 | `gradual_opacity` | | Gradually distributes opacity across history path segments. |
 | `use_base_entity_only` | false | When `true`, loads history only for the entity itself, ignoring linked `device_trackers` on a `person`. |
-| `tap_action` | `{"action": "more-info"}` | `more-info`, `call-service` (`service`, optional `data`), `navigate` (`navigation_path`), `url` (`url_path`), `assist`, or `none`. |
+| `tap_action` | `{"action": "more-info"}` | `more-info`, `toggle`, `perform-action` (`perform_action`, optional `target` and `data`), `navigate` (`navigation_path`), `url` (`url_path`), `assist`, `fire-dom-event`, or `none`. |
 | `conditions` | [] | Per-entity visibility conditions (`state`, `numeric_state`, `user`, `screen`, `time`, `and`, `or`, `not`). |
 | `badge` | | Small badge on the marker. See [Badge options](#badge-options). |
 | `circle` | | Circle around the marker (`auto` or object). See [Circle options](#circle-options). |
@@ -342,11 +342,12 @@ entities:
 
     # Interaction and visibility
     tap_action: # default: { action: more-info }
-      action: more-info # more-info | navigate | url | call-service | none
+      action: more-info # more-info | toggle | perform-action | navigate | url | assist | fire-dom-event | none
       # navigation_path: /lovelace/home # required for navigate
       # url_path: https://example.com # required for url
-      # service: light.turn_on # required for call-service
-      # data: {} # optional for call-service
+      # perform_action: light.turn_on # required for perform-action
+      # target: {} # optional for perform-action
+      # data: {} # optional for perform-action
     conditions:
       - condition: numeric_state
         attribute: speed
