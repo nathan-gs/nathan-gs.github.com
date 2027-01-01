@@ -160,6 +160,7 @@ Two small details worth noting:
 
 On the Home Assistant side (`smarthome/system/photoprism_auth.nix`), the glue is tiny — just one `rest_command` pointing at loopback and one automation forwarding matching `mobile_app_notification_action` events:
 
+{% raw %}
 ```nix
 { ... }: {
   services.home-assistant.config = {
@@ -197,6 +198,7 @@ On the Home Assistant side (`smarthome/system/photoprism_auth.nix`), the glue is
   };
 }
 ```
+{% endraw %}
 
 *(Note: this is an illustrative NixOS snippet matching the module structure — the exact action payload stays on `127.0.0.1` and uses single-use `pp_approve_<32hex>` / `pp_deny_<32hex>` tokens generated per login attempt.)*
 
