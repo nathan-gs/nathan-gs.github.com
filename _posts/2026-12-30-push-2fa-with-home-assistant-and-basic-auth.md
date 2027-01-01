@@ -13,7 +13,7 @@ excerpt: |
   Almost every self-hosted service in my homelab sits behind WireGuard. PhotoPrism has one exception: a public vhost for laptops that cannot run a second VPN. Here is how I paired HTTP Basic Auth with out-of-band push 2FA via Home Assistant actionable notifications — with number matching, per-user routing, user-bound HMAC cookies, and zero extra public portals.
 ---
 
-*This is part 4 of a 4-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why AI-assisted discovery and faster exploitation turned defence into a speed game. In [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/), we moved services behind WireGuard, hid internal hostnames with DNS-01 TLS, and wired up Fail2ban. In [part 3](/2026/12/28/automated-nixos-upgrades-with-rollbacks/), we built a leader/follower auto-upgrade pipeline with health checks and rollbacks. This final part tackles the awkward edge case: adding real 2FA to a single public app without exposing another login portal.*
+*This is part 4 of a 5-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why AI-assisted discovery and faster exploitation turned defence into a speed game. In [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/), we moved services behind WireGuard, hid internal hostnames with DNS-01 TLS, and wired up Fail2ban. In [part 3](/2026/12/28/automated-nixos-upgrades-with-rollbacks/), we built a leader/follower auto-upgrade pipeline with health checks and rollbacks. This part tackles the awkward edge case: adding real 2FA to a single public app without exposing another login portal. Next up: keeping secrets out of `/nix/store` with sops and age.*
 
 One of the few services in my homelab that still answers on the public internet is **PhotoPrism** — mainly so it works from laptops sitting behind a corporate VPN that cannot run WireGuard alongside it.
 
@@ -37,7 +37,7 @@ I wanted real **two-factor authentication** on top of Basic Auth — without bre
 - [4. Per-user routing and cookie isolation](#4-per-user-routing-and-cookie-isolation)
 - [5. Hardening, rate limiting, and testing](#5-hardening-rate-limiting-and-testing)
 - [Trade-offs and when *not* to copy this](#trade-offs-and-when-not-to-copy-this)
-- [Wrapping up the series](#wrapping-up-the-series)
+- [Wrapping up](#wrapping-up)
 
 ## Why not Authelia, Cloudflare Access, or PhotoPrism's built-in auth?
 
@@ -238,13 +238,14 @@ This setup is genuinely fun, small, and works reliably end to end — but I shou
 - **Shared htpasswd / `/nix/store` caveat:** NixOS's built-in `basicAuth` writes credentials to `/nix/store` (world-readable on the host). Fine on a single-operator box, less ideal on multi-user systems; moving the file outside the store and giving each public host its own credentials is still good hygiene.
 - **If you need offline TOTP, passkeys, or multi-app SSO** — or phones that are not always on WireGuard — pick **Authelia** or **Cloudflare Access** instead of a custom push shim.
 
-## Wrapping up the series
+## Wrapping up
 
-Zooming out across all four posts, each piece tackles a different layer of the same problem:
+Zooming out across the series, each piece tackles a different layer of the same problem:
 
 1. **[Context (Part 1)](/2026/12/24/security-is-a-speed-game/):** AI and faster weaponisation collapsed the window between disclosure and exploitation.
 2. **[Attack surface & detection (Part 2)](/2026/12/26/shrinking-the-attack-surface-on-nixos/):** Move everything you can behind WireGuard with wildcard DNS-01 TLS, and cut off public scanner noise fast with real-IP Fail2ban.
 3. **[Fast, reversible patching (Part 3)](/2026/12/28/automated-nixos-upgrades-with-rollbacks/):** Automate upgrades end-to-end with cross-host build gating, real runtime health checks, and automatic rollbacks.
 4. **Defense-in-depth for the exception (Part 4):** Where a single app genuinely has to stay public behind Basic Auth, layer a minimal, self-contained second factor on top without widening the attack surface.
+5. **Secrets (Part 5, next):** Keep passwords, tokens, and keys out of the world-readable `/nix/store`, so one compromised service does not hand over the rest.
 
 None of these layers is complex on its own — and none of them requires a dedicated security team. Put together declaratively on NixOS, they turn a homelab (or a lean team's infrastructure) into a much harder target than the crowd of slow-moving, over-exposed systems that automated attacks rely on.
