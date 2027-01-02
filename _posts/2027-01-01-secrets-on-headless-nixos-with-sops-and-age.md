@@ -11,7 +11,7 @@ excerpt: |
   Anything Nix sees while evaluating a configuration ends up in /nix/store, where every local user can read it. Here is how I moved the passwords, tokens and keys of two headless NixOS machines to sops-nix, why the age keys are post-quantum and no longer derived from SSH host keys, and how a VM test proves that a reboot never waits for a person.
 ---
 
-*This is part 5 of a 5-part series on practical security. [Part 1](/2026/12/24/security-is-a-speed-game/) explained why defence became a speed game. [Part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/) shrank the attack surface, [part 3](/2026/12/28/automated-nixos-upgrades-with-rollbacks/) automated patching, and [part 4](/2026/12/30/push-2fa-with-home-assistant-and-basic-auth/) added push 2FA to the one public app. This part is about what an attacker finds when one of those layers fails: the secrets on the machine itself.*
+*This is part 5 of a series on practical security. [Part 1](/2026/12/24/security-is-a-speed-game/) explained why defence became a speed game. [Part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/) shrank the attack surface, [part 3](/2026/12/28/automated-nixos-upgrades-with-rollbacks/) automated patching, and [part 4](/2026/12/30/push-2fa-with-home-assistant-and-basic-auth/) added push 2FA to the one public app. This part is about what an attacker finds when one of those layers fails: the secrets on the machine itself. Next up: encrypting the disks of the offsite NAS.*
 
 Look closely at the Let's Encrypt snippet in [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/#3-wildcard-https-with-dns-01-lets-encrypt) and you can see the problem:
 
@@ -225,7 +225,7 @@ What did change is the much more likely case: a bug in one service now exposes t
 
 ## Wrapping up
 
-The whole series, in one list:
+The series so far, in one list:
 
 1. **[Context (part 1)](/2026/12/24/security-is-a-speed-game/):** the time between disclosure and exploitation has collapsed.
 2. **[Attack surface (part 2)](/2026/12/26/shrinking-the-attack-surface-on-nixos/):** put almost everything behind WireGuard, and ban the noise that is left.
