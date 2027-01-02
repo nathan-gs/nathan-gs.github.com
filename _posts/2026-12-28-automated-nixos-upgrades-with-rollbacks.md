@@ -11,7 +11,7 @@ excerpt: |
   Running nixos-rebuild switch on a cron job is easy until it kills itself mid-switch, breaks a remote host, or spams your inbox every night with the same failure. Here is the leader/follower NixOS flake auto-upgrade pipeline I run: nightly updates, validated trust-list refreshes, cross-host build gating, real runtime health checks, and automatic rollbacks.
 ---
 
-*This is part 3 of a 5-part series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why defence has become a speed game shaped by AI and faster exploitation. In [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/), we moved services behind WireGuard, hid internal hostnames with DNS-01 TLS, and wired up Fail2ban. This post covers the third loop: patching fast without breaking your morning. Next up: adding push-approval 2FA via Home Assistant on top of HTTP Basic Auth for the one app that stays public.*
+*This is part 3 of a series on practical security. In [part 1](/2026/12/24/security-is-a-speed-game/), I looked at why defence has become a speed game shaped by AI and faster exploitation. In [part 2](/2026/12/26/shrinking-the-attack-surface-on-nixos/), we moved services behind WireGuard, hid internal hostnames with DNS-01 TLS, and wired up Fail2ban. This post covers the third loop: patching fast without breaking your morning. Next up: adding push-approval 2FA via Home Assistant on top of HTTP Basic Auth for the one app that stays public.*
 
 When exploit windows shrink to days — or negative days — manual monthly patching stops working. At the same time, nobody wants to run a naive `nixos-rebuild switch --upgrade` on cron and wake up to a dead home server or a silent partial failure.
 
